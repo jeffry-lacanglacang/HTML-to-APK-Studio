@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>HTML to APK Studio — Browser Android App Packager</title>
+  <title>HTML to APK &amp; AAB Studio — Browser Android &amp; Play Store Packager</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,7 +25,7 @@
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     }
     input, select, textarea {
-      font-size: 16px !important; /* Prevent mobile auto-zoom */
+      font-size: 16px !important;
     }
     .glass-card {
       background: rgba(15, 23, 42, 0.78);
@@ -53,8 +53,8 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold text-white tracking-tight truncate">HTML to APK Studio</h1>
-          <p class="text-xs text-slate-400 truncate">Client-side Android 7–15+ APK compiler &amp; v2 signer</p>
+          <h1 class="text-base sm:text-lg font-bold text-white tracking-tight truncate">HTML to APK &amp; AAB Studio</h1>
+          <p class="text-xs text-slate-400 truncate">Client-side Android APK (v2) &amp; Play Store App Bundle (.aab) compiler</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -122,7 +122,7 @@
       <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex items-center gap-2">
           <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center">2</span>
-          <h2 class="text-sm sm:text-base font-semibold text-white">Android App Configuration</h2>
+          <h2 class="text-sm sm:text-base font-semibold text-white">Android &amp; Play Store Configuration</h2>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -148,9 +148,9 @@
           <div>
             <label for="targetSdk" class="block text-xs font-medium text-slate-300 mb-1.5">Target Android SDK</label>
             <select id="targetSdk" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-emerald-500 outline-none text-white">
-              <option value="34" selected>API 34 (Android 14)</option>
-              <option value="35">API 35 (Android 15)</option>
-              <option value="33">API 33 (Android 13)</option>
+              <option value="35" selected>API 35 (Android 15 — Play Store Default)</option>
+              <option value="34">API 34 (Android 14)</option>
+              <option value="36">API 36 (Android 16)</option>
             </select>
           </div>
           <div>
@@ -182,9 +182,9 @@
           <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800 cursor-pointer min-h-[48px]">
             <div>
               <div class="text-xs font-medium text-slate-200">Cleartext HTTP</div>
-              <div class="text-[11px] text-slate-400">Allow non-HTTPS local/LAN URLs</div>
+              <div class="text-[11px] text-slate-400">Off recommended for Play Store</div>
             </div>
-            <input id="optCleartext" type="checkbox" checked class="w-5 h-5 accent-emerald-500 rounded cursor-pointer" />
+            <input id="optCleartext" type="checkbox" class="w-5 h-5 accent-emerald-500 rounded cursor-pointer" />
           </label>
           <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800 cursor-pointer min-h-[48px]">
             <div>
@@ -204,9 +204,8 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
-          <!-- Icon Preview & Controls -->
           <div class="flex items-center gap-4">
-            <canvas id="iconCanvas" width="192" height="192" class="w-20 h-20 rounded-2xl border border-slate-700 shadow-lg shrink-0 bg-slate-900"></canvas>
+            <canvas id="iconCanvas" width="512" height="512" class="w-20 h-20 rounded-2xl border border-slate-700 shadow-lg shrink-0 bg-slate-900"></canvas>
             <div class="space-y-2 min-w-0 flex-1">
               <div class="flex items-center gap-2">
                 <label for="iconUpload" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer inline-flex items-center">
@@ -218,20 +217,20 @@
               <div class="flex items-center gap-2">
                 <input id="iconBgColor" type="color" value="#10b981" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0" title="Icon Background" />
                 <input id="iconGlyph" type="text" value="⚡" maxlength="3" class="w-16 min-h-[36px] px-2 rounded-lg bg-slate-950 border border-slate-700 text-center text-white" title="Icon Symbol or Text" />
-                <span class="text-[11px] text-slate-400">192×192 PNG</span>
+                <span class="text-[11px] text-slate-400">512px + 192px</span>
               </div>
             </div>
           </div>
 
-          <!-- Signing Key Controls -->
           <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-medium text-slate-200">RSA-2048 Signing Key</span>
               <span id="keyStatusBadge" class="text-[11px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/25">Auto-generated</span>
             </div>
-            <p class="text-[11px] text-slate-400 leading-snug">Export your key to sign future app updates with the same Android certificate.</p>
+            <p class="text-[11px] text-slate-400 leading-snug">Export your key to sign future updates, or export the PEM cert for Play App Signing.</p>
             <div class="flex flex-wrap gap-2 pt-1">
               <button id="btnExportKey" type="button" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 cursor-pointer">Export Key</button>
+              <button id="btnExportPem" type="button" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 cursor-pointer">Export .PEM</button>
               <label for="importKeyInput" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 cursor-pointer inline-flex items-center">Import Key</label>
               <input id="importKeyInput" type="file" accept=".json" class="hidden" />
             </div>
@@ -245,11 +244,20 @@
 
       <!-- Build Action Card -->
       <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div>
+          <label for="outputFormat" class="block text-xs font-medium text-slate-300 mb-1.5">Build Target</label>
+          <select id="outputFormat" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-emerald-500 outline-none text-white">
+            <option value="both" selected>Both .AAB (Play Store) + .APK (Direct Install)</option>
+            <option value="aab">.AAB Only (Google Play Store App Bundle)</option>
+            <option value="apk">.APK Only (Direct Device Sideload)</option>
+          </select>
+        </div>
+
         <button id="btnBuildApk" type="button" class="w-full min-h-[52px] rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 active:scale-[0.99] text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
           </svg>
-          Build &amp; Sign APK
+          Build &amp; Sign Package
         </button>
 
         <!-- Build Console -->
@@ -258,7 +266,7 @@
             <span class="font-medium">Compiler Log</span>
             <span id="buildBadge" class="text-[11px] text-slate-500">Ready</span>
           </div>
-          <div id="buildLog" class="h-48 overflow-y-auto rounded-xl bg-slate-950 border border-slate-800 p-3 font-mono text-xs text-slate-300 space-y-1">
+          <div id="buildLog" class="h-44 overflow-y-auto rounded-xl bg-slate-950 border border-slate-800 p-3 font-mono text-xs text-slate-300 space-y-1">
             <div class="text-slate-500">Waiting for HTML input...</div>
           </div>
         </div>
@@ -267,22 +275,24 @@
         <div id="resultCard" class="hidden rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-4 space-y-3">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <div class="text-sm font-bold text-emerald-300">APK Ready for Android</div>
-              <div id="resultMeta" class="text-xs text-slate-300 mt-0.5">Signed with APK Signature Scheme v2</div>
+              <div class="text-sm font-bold text-emerald-300">Package Ready</div>
+              <div id="resultMeta" class="text-xs text-slate-300 mt-0.5">Signed &amp; Verified</div>
             </div>
             <span id="resultSize" class="px-2 py-1 rounded bg-slate-900/80 text-xs font-mono text-emerald-300 border border-emerald-500/20">0 KB</span>
           </div>
 
-          <button id="btnDownloadApk" type="button" class="w-full min-h-[46px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Download .APK
-          </button>
+          <div class="grid grid-cols-1 gap-2">
+            <button id="btnDownloadAab" type="button" class="hidden w-full min-h-[46px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              Download .AAB (Play Store)
+            </button>
+            <button id="btnDownloadApk" type="button" class="hidden w-full min-h-[46px] rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              Download .APK (Direct Install)
+            </button>
+          </div>
 
           <div class="space-y-1">
             <div class="flex items-center justify-between text-[11px] text-slate-400">
-              <span>APK SHA-256</span>
+              <span>Primary Output SHA-256</span>
               <button id="btnCopySha" type="button" class="text-emerald-400 hover:text-emerald-300 font-medium cursor-pointer">Copy</button>
             </div>
             <div id="resultSha" class="font-mono text-[11px] text-slate-300 bg-slate-950/70 rounded-lg p-2 break-all border border-slate-800"></div>
@@ -290,16 +300,36 @@
         </div>
       </section>
 
-      <!-- APK Contents Inspector -->
+      <!-- Play Store Assets & Readiness Kit -->
       <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-semibold text-white">APK Package Inspector</h3>
-          <span class="text-[11px] text-slate-400">4-byte ZipAligned</span>
+          <h3 class="text-sm font-semibold text-white">Play Store Release Kit</h3>
+          <span class="text-[11px] text-emerald-400">Store Assets</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnDlStoreIcon" type="button" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer">
+            512×512 Icon PNG
+          </button>
+          <button id="btnDlFeatureGraphic" type="button" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer">
+            1024×500 Banner PNG
+          </button>
+          <button id="btnDlPrivacy" type="button" class="col-span-2 min-h-[40px] px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer">
+            Download Privacy Policy Template (.html)
+          </button>
+        </div>
+        <canvas id="featureCanvas" width="1024" height="500" class="hidden"></canvas>
+      </section>
+
+      <!-- Package Contents Inspector -->
+      <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-white">Package Inspector</h3>
+          <span class="text-[11px] text-slate-400">ZipAligned / Protobuf</span>
         </div>
         <div id="inspectorEmpty" class="text-xs text-slate-500 py-4 text-center border border-dashed border-slate-800 rounded-xl">
-          Build an APK to inspect compiled DEX, AXML, ARSC, and ZipAlign offsets.
+          Build a package to inspect compiled DEX, Manifest, Resources, and signatures.
         </div>
-        <div id="inspectorTableWrap" class="hidden max-h-56 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/60">
+        <div id="inspectorTableWrap" class="hidden max-h-48 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/60">
           <table class="w-full text-left text-[11px] font-mono">
             <thead class="bg-slate-900 text-slate-400 sticky top-0">
               <tr>
@@ -312,44 +342,34 @@
           </table>
         </div>
       </section>
-
-      <!-- Install Guide -->
-      <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-2 text-xs text-slate-300">
-        <h3 class="text-sm font-semibold text-white">Installing on Modern Android (11–15+)</h3>
-        <ol class="list-decimal list-inside space-y-1 text-slate-400 leading-relaxed">
-          <li>Transfer or download the <code class="text-emerald-300">.apk</code> on your Android phone.</li>
-          <li>Tap the file and allow <strong class="text-slate-200">Install unknown apps</strong> for your browser or file manager.</li>
-          <li>Confirm installation (Play Protect may ask to scan or tap <strong class="text-slate-200">Install anyway</strong> for self-signed APKs).</li>
-        </ol>
-      </section>
     </div>
   </main>
 
   <!-- Footer -->
   <footer class="border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500">
-    <span id="footerVersion" class="select-none cursor-default">HTML to APK Studio v1.0</span> · Pure WebAssembly-free Dalvik DEX &amp; APK v2 Signer
+    <span id="footerVersion" class="select-none cursor-default">HTML to APK &amp; AAB Studio v2.0</span> · Pure Browser DEX, Protobuf AAB &amp; APK v2 Signer
   </footer>
 
-  <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-white shadow-xl"></div>
 
 <script>
 (() => {
   'use strict';
 
-  // ============================================================================
-  // UI STATE & DOM REFERENCES
-  // ============================================================================
   const $ = (id) => document.getElementById(id);
   const state = {
-    mode: 'files', // 'files' | 'editor'
-    stagedFiles: new Map(), // relativePath -> Uint8Array
+    mode: 'files',
+    stagedFiles: new Map(),
     customIconImage: null,
     keyPair: null,
     certDer: null,
     spki: null,
+    serialBytes: null,
+    commonName: 'HTML2APK',
     lastApkBytes: null,
     lastApkName: 'app.apk',
+    lastAabBytes: null,
+    lastAabName: 'app.aab',
     lastSha256: ''
   };
 
@@ -373,43 +393,70 @@
   }
 
   // ============================================================================
-  // ICON GENERATOR (192x192 PNG)
+  // ICON & FEATURE GRAPHIC GENERATORS
   // ============================================================================
   function renderIconPreview() {
     const canvas = $('iconCanvas');
     const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, 192, 192);
+    ctx.clearRect(0, 0, 512, 512);
     if (state.customIconImage) {
-      ctx.drawImage(state.customIconImage, 0, 0, 192, 192);
+      ctx.drawImage(state.customIconImage, 0, 0, 512, 512);
       return;
     }
     const bg = $('iconBgColor').value || '#10b981';
     const glyph = $('iconGlyph').value || '⚡';
-    const grad = ctx.createLinearGradient(0, 0, 192, 192);
+    const grad = ctx.createLinearGradient(0, 0, 512, 512);
     grad.addColorStop(0, bg);
     grad.addColorStop(1, '#0f172a');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.roundRect(0, 0, 192, 192, 38);
+    ctx.roundRect(0, 0, 512, 512, 96);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 88px Inter, system-ui, sans-serif';
+    ctx.font = 'bold 230px Inter, system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(glyph, 96, 102);
+    ctx.fillText(glyph, 256, 270);
   }
 
-  async function getIconPngBytes() {
+  async function getIconPngBytes(size = 192) {
     renderIconPreview();
+    const tmp = document.createElement('canvas');
+    tmp.width = size;
+    tmp.height = size;
+    tmp.getContext('2d').drawImage($('iconCanvas'), 0, 0, size, size);
     return new Promise((resolve) => {
-      $('iconCanvas').toBlob(async (blob) => {
-        resolve(new Uint8Array(await blob.arrayBuffer()));
-      }, 'image/png');
+      tmp.toBlob(async (blob) => resolve(new Uint8Array(await blob.arrayBuffer())), 'image/png');
+    });
+  }
+
+  async function getFeatureGraphicBytes(appName) {
+    renderIconPreview();
+    const fc = $('featureCanvas');
+    const ctx = fc.getContext('2d');
+    const bg = $('iconBgColor').value || '#10b981';
+    const grad = ctx.createLinearGradient(0, 0, 1024, 500);
+    grad.addColorStop(0, '#0b1120');
+    grad.addColorStop(0.55, '#0f172a');
+    grad.addColorStop(1, bg);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1024, 500);
+    ctx.drawImage($('iconCanvas'), 96, 130, 240, 240);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 58px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(appName.slice(0, 22), 380, 225);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 28px Inter, system-ui, sans-serif';
+    ctx.fillText('Available for Android', 380, 290);
+    return new Promise((resolve) => {
+      fc.toBlob(async (blob) => resolve(new Uint8Array(await blob.arrayBuffer())), 'image/png');
     });
   }
 
   // ============================================================================
-  // BINARY UTILITIES (CRC32, ADLER32, BinWriter)
+  // BINARY & PROTOBUF UTILITIES
   // ============================================================================
   const enc = new TextEncoder();
   const CRC_TABLE = new Uint32Array(256);
@@ -431,14 +478,13 @@
     }
     return ((b << 16) | a) >>> 0;
   }
-  async function sha256(bytes) {
-    return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  }
-  async function sha1(bytes) {
-    return new Uint8Array(await crypto.subtle.digest('SHA-1', bytes));
-  }
-  function toHex(bytes) {
-    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  async function sha256(bytes) { return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); }
+  async function sha1(bytes) { return new Uint8Array(await crypto.subtle.digest('SHA-1', bytes)); }
+  function toHex(bytes) { return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join(''); }
+  function toBase64(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
   }
 
   class BinWriter {
@@ -470,20 +516,30 @@
     bytes(arr) { this.ensure(arr.length); this.buf.set(arr, this.len); this.len += arr.length; }
     uleb128(v) {
       let val = v >>> 0;
-      do {
-        let b = val & 0x7F;
-        val >>>= 7;
-        if (val !== 0) b |= 0x80;
-        this.u8(b);
-      } while (val !== 0);
+      do { let b = val & 0x7F; val >>>= 7; if (val !== 0) b |= 0x80; this.u8(b); } while (val !== 0);
     }
     align(n) { while (this.len % n !== 0) this.u8(0); }
     patchU32(pos, v) { this.view.setUint32(pos, v >>> 0, true); }
     toUint8Array() { return this.buf.slice(0, this.len); }
   }
 
+  // Protobuf wire encoder
+  function pbVarint(w, v) {
+    let val = BigInt(v) & 0xFFFFFFFFFFFFFFFFn;
+    do {
+      let b = Number(val & 0x7Fn);
+      val >>= 7n;
+      if (val !== 0n) b |= 0x80;
+      w.u8(b);
+    } while (val !== 0n);
+  }
+  function pbFieldVarint(w, field, v) { pbVarint(w, (field << 3) | 0); pbVarint(w, v); }
+  function pbFieldBytes(w, field, b) { pbVarint(w, (field << 3) | 2); pbVarint(w, b.length); w.bytes(b); }
+  function pbFieldStr(w, field, s) { pbFieldBytes(w, field, enc.encode(s)); }
+  function pbBuild(fn) { const w = new BinWriter(512); fn(w); return w.toUint8Array(); }
+
   // ============================================================================
-  // DALVIK DEX 035 COMPILER (MainActivity + WebView)
+  // DALVIK DEX 035 COMPILER
   // ============================================================================
   async function buildDex(packageName, options = {}) {
     const pkgInternal = 'L' + packageName.replace(/\./g, '/') + '/MainActivity;';
@@ -571,27 +627,17 @@
     });
     const methodIdx = (cls, name, ret, params) => methodDefs.findIndex(m => m.cls === cls && m.name === name && m.ret === ret && m.params.length === params.length && m.params.every((x, i) => x === params[i]));
 
-    const initInsns = [
-      0x1070, methodIdx('Landroid/app/Activity;', '<init>', 'V', []), 0x0000,
-      0x000e
-    ];
-
-    const onCreateInsns = [
-      0x206f, methodIdx('Landroid/app/Activity;', 'onCreate', 'V', ['Landroid/os/Bundle;']), 0x0043
-    ];
+    const initInsns = [0x1070, methodIdx('Landroid/app/Activity;', '<init>', 'V', []), 0x0000, 0x000e];
+    const onCreateInsns = [0x206f, methodIdx('Landroid/app/Activity;', 'onCreate', 'V', ['Landroid/os/Bundle;']), 0x0043];
     if (noTitle) {
-      onCreateInsns.push(
-        0x1012,
-        0x206e, methodIdx('Landroid/app/Activity;', 'requestWindowFeature', 'Z', ['I']), 0x0003
-      );
+      onCreateInsns.push(0x1012, 0x206e, methodIdx('Landroid/app/Activity;', 'requestWindowFeature', 'Z', ['I']), 0x0003);
     }
     onCreateInsns.push(
       0x0022, typeIdx('Landroid/webkit/WebView;'),
       0x2070, methodIdx('Landroid/webkit/WebView;', '<init>', 'V', ['Landroid/content/Context;']), 0x0030,
       0x305b, fieldIdx(pkgInternal, 'webView'),
       0x106e, methodIdx('Landroid/webkit/WebView;', 'getSettings', 'Landroid/webkit/WebSettings;', []), 0x0000,
-      0x010c,
-      0x1212,
+      0x010c, 0x1212,
       0x206e, methodIdx('Landroid/webkit/WebSettings;', 'setJavaScriptEnabled', 'V', ['Z']), 0x0021,
       0x206e, methodIdx('Landroid/webkit/WebSettings;', 'setDomStorageEnabled', 'V', ['Z']), 0x0021,
       0x206e, methodIdx('Landroid/webkit/WebSettings;', 'setAllowFileAccess', 'V', ['Z']), 0x0021,
@@ -608,13 +654,11 @@
       0x206e, methodIdx('Landroid/webkit/WebView;', 'loadUrl', 'V', ['Ljava/lang/String;']), 0x0020,
       0x000e
     );
-
     const onBackInsns = [
       0x2054, fieldIdx(pkgInternal, 'webView'),
       0x0038, 0x000c,
       0x106e, methodIdx('Landroid/webkit/WebView;', 'canGoBack', 'Z', []), 0x0000,
-      0x010a,
-      0x0138, 0x0006,
+      0x010a, 0x0138, 0x0006,
       0x106e, methodIdx('Landroid/webkit/WebView;', 'goBack', 'V', []), 0x0000,
       0x000e,
       0x106f, methodIdx('Landroid/app/Activity;', 'onBackPressed', 'V', []), 0x0002,
@@ -623,46 +667,22 @@
 
     const w = new BinWriter(8192);
     for (let i = 0; i < 112; i++) w.u8(0);
-
-    const stringIdsOff = w.len;
-    for (let i = 0; i < strings.length; i++) w.u32(0);
-
-    const typeIdsOff = w.len;
-    for (const t of rawTypes) w.u32(strIdx(t));
-
+    const stringIdsOff = w.len; for (let i = 0; i < strings.length; i++) w.u32(0);
+    const typeIdsOff = w.len; for (const t of rawTypes) w.u32(strIdx(t));
     const protoIdsOff = w.len;
     const protoParamPatchPositions = [];
     for (const p of protoDefs) {
-      w.u32(strIdx(p.shorty));
-      w.u32(typeIdx(p.ret));
-      protoParamPatchPositions.push({ pos: w.len, params: p.params });
-      w.u32(0);
+      w.u32(strIdx(p.shorty)); w.u32(typeIdx(p.ret));
+      protoParamPatchPositions.push({ pos: w.len, params: p.params }); w.u32(0);
     }
-
     const fieldIdsOff = w.len;
-    for (const f of fieldDefs) {
-      w.u16(typeIdx(f.cls));
-      w.u16(typeIdx(f.type));
-      w.u32(strIdx(f.name));
-    }
-
+    for (const f of fieldDefs) { w.u16(typeIdx(f.cls)); w.u16(typeIdx(f.type)); w.u32(strIdx(f.name)); }
     const methodIdsOff = w.len;
-    for (const m of methodDefs) {
-      w.u16(typeIdx(m.cls));
-      w.u16(protoIdx(m.ret, m.params));
-      w.u32(strIdx(m.name));
-    }
-
+    for (const m of methodDefs) { w.u16(typeIdx(m.cls)); w.u16(protoIdx(m.ret, m.params)); w.u32(strIdx(m.name)); }
     const classDefsOff = w.len;
-    w.u32(typeIdx(pkgInternal));
-    w.u32(0x0001);
-    w.u32(typeIdx('Landroid/app/Activity;'));
-    w.u32(0);
-    w.u32(0xFFFFFFFF);
-    w.u32(0);
-    const classDataOffPos = w.len;
-    w.u32(0);
-    w.u32(0);
+    w.u32(typeIdx(pkgInternal)); w.u32(0x0001); w.u32(typeIdx('Landroid/app/Activity;'));
+    w.u32(0); w.u32(0xFFFFFFFF); w.u32(0);
+    const classDataOffPos = w.len; w.u32(0); w.u32(0);
 
     const dataOff = w.len;
     const typeListMap = new Map();
@@ -672,11 +692,9 @@
       const key = entry.params.join(',');
       if (!typeListMap.has(key)) {
         w.align(4);
-        const off = w.len;
-        w.u32(entry.params.length);
+        const off = w.len; w.u32(entry.params.length);
         for (const p of entry.params) w.u16(typeIdx(p));
-        typeListMap.set(key, off);
-        typeListCount++;
+        typeListMap.set(key, off); typeListCount++;
       }
       w.patchU32(entry.pos, typeListMap.get(key));
     }
@@ -684,8 +702,7 @@
     function writeCodeItem(regs, ins, outs, insns) {
       w.align(4);
       const off = w.len;
-      w.u16(regs); w.u16(ins); w.u16(outs); w.u16(0); w.u32(0);
-      w.u32(insns.length);
+      w.u16(regs); w.u16(ins); w.u16(outs); w.u16(0); w.u32(0); w.u32(insns.length);
       for (const c of insns) w.u16(c);
       return off;
     }
@@ -694,16 +711,11 @@
       onCreate: writeCodeItem(5, 2, 2, onCreateInsns),
       onBackPressed: writeCodeItem(3, 1, 1, onBackInsns)
     };
-
     const stringDataOff = w.len;
     strings.forEach((s, i) => {
       w.patchU32(stringIdsOff + i * 4, w.len);
-      const utf8 = enc.encode(s);
-      w.uleb128(s.length);
-      w.bytes(utf8);
-      w.u8(0);
+      const utf8 = enc.encode(s); w.uleb128(s.length); w.bytes(utf8); w.u8(0);
     });
-
     const classDataOff = w.len;
     w.patchU32(classDataOffPos, classDataOff);
     w.uleb128(0); w.uleb128(1); w.uleb128(1); w.uleb128(2);
@@ -716,45 +728,27 @@
     ].sort((a, b) => a.idx - b.idx);
     let prevIdx = 0;
     for (const vm of virtuals) {
-      w.uleb128(vm.idx - prevIdx);
-      prevIdx = vm.idx;
-      w.uleb128(0x0001);
-      w.uleb128(vm.code);
+      w.uleb128(vm.idx - prevIdx); prevIdx = vm.idx;
+      w.uleb128(0x0001); w.uleb128(vm.code);
     }
 
     w.align(4);
     const mapOff = w.len;
     const mapItems = [
-      [0x0000, 1, 0],
-      [0x0001, strings.length, stringIdsOff],
-      [0x0002, rawTypes.length, typeIdsOff],
-      [0x0003, protoDefs.length, protoIdsOff],
-      [0x0004, fieldDefs.length, fieldIdsOff],
-      [0x0005, methodDefs.length, methodIdsOff],
-      [0x0006, 1, classDefsOff]
+      [0x0000, 1, 0], [0x0001, strings.length, stringIdsOff], [0x0002, rawTypes.length, typeIdsOff],
+      [0x0003, protoDefs.length, protoIdsOff], [0x0004, fieldDefs.length, fieldIdsOff],
+      [0x0005, methodDefs.length, methodIdsOff], [0x0006, 1, classDefsOff]
     ];
-    if (typeListCount > 0) {
-      mapItems.push([0x1001, typeListCount, Math.min(...Array.from(typeListMap.values()))]);
-    }
-    mapItems.push(
-      [0x2001, 3, codeOffs.init],
-      [0x2002, strings.length, stringDataOff],
-      [0x2000, 1, classDataOff],
-      [0x1000, 1, mapOff]
-    );
+    if (typeListCount > 0) mapItems.push([0x1001, typeListCount, Math.min(...Array.from(typeListMap.values()))]);
+    mapItems.push([0x2001, 3, codeOffs.init], [0x2002, strings.length, stringDataOff], [0x2000, 1, classDataOff], [0x1000, 1, mapOff]);
     w.u32(mapItems.length);
-    for (const [t, sz, off] of mapItems) {
-      w.u16(t); w.u16(0); w.u32(sz); w.u32(off);
-    }
+    for (const [t, sz, off] of mapItems) { w.u16(t); w.u16(0); w.u32(sz); w.u32(off); }
 
     const fileSize = w.len;
     const out = w.toUint8Array();
     const dv = new DataView(out.buffer);
     out.set([0x64, 0x65, 0x78, 0x0a, 0x30, 0x33, 0x35, 0x00], 0);
-    dv.setUint32(32, fileSize, true);
-    dv.setUint32(36, 0x70, true);
-    dv.setUint32(40, 0x12345678, true);
-    dv.setUint32(52, mapOff, true);
+    dv.setUint32(32, fileSize, true); dv.setUint32(36, 0x70, true); dv.setUint32(40, 0x12345678, true); dv.setUint32(52, mapOff, true);
     dv.setUint32(56, strings.length, true); dv.setUint32(60, stringIdsOff, true);
     dv.setUint32(64, rawTypes.length, true); dv.setUint32(68, typeIdsOff, true);
     dv.setUint32(72, protoDefs.length, true); dv.setUint32(76, protoIdsOff, true);
@@ -768,7 +762,7 @@
   }
 
   // ============================================================================
-  // RESOURCES.ARSC & BINARY ANDROIDMANIFEST.XML (AXML)
+  // AXML & ARSC (FOR .APK)
   // ============================================================================
   function writeStringPool(strings) {
     const w = new BinWriter(1024);
@@ -781,13 +775,11 @@
     for (let i = 0; i < strings.length; i++) w.u32(0);
     for (let i = 0; i < strings.length; i++) {
       w.patchU32(offsetsPos + i * 4, w.len - stringsStart);
-      const s = strings[i];
-      w.u16(s.length);
+      const s = strings[i]; w.u16(s.length);
       for (let j = 0; j < s.length; j++) w.u16(s.charCodeAt(j));
       w.u16(0);
     }
-    w.align(4);
-    w.patchU32(sizePos, w.len);
+    w.align(4); w.patchU32(sizePos, w.len);
     return w.toUint8Array();
   }
 
@@ -795,17 +787,14 @@
     const globalPool = writeStringPool(['res/mipmap-xxhdpi-v4/ic_launcher.png', appName]);
     const typePool = writeStringPool(['mipmap', 'string']);
     const keyPool = writeStringPool(['ic_launcher', 'app_name']);
-
     const pkgW = new BinWriter(2048);
     pkgW.u16(0x0200); pkgW.u16(288);
     const pkgSizePos = pkgW.len; pkgW.u32(0);
     pkgW.u32(0x7F);
     for (let i = 0; i < 128; i++) pkgW.u16(i < packageName.length ? packageName.charCodeAt(i) : 0);
-    pkgW.u32(288); // typeStrings
-    pkgW.u32(2);
+    pkgW.u32(288); pkgW.u32(2);
     const keyStringsPos = pkgW.len; pkgW.u32(0);
-    pkgW.u32(2);
-    pkgW.u32(0);
+    pkgW.u32(2); pkgW.u32(0);
     pkgW.bytes(typePool);
     pkgW.patchU32(keyStringsPos, pkgW.len);
     pkgW.bytes(keyPool);
@@ -816,26 +805,20 @@
       const tStart = pkgW.len;
       pkgW.u16(0x0201); pkgW.u16(84);
       const tSizePos = pkgW.len; pkgW.u32(0);
-      pkgW.u8(typeId); pkgW.u8(0); pkgW.u16(0);
-      pkgW.u32(1); pkgW.u32(88);
-      pkgW.u32(64);
-      for (let i = 0; i < 60; i++) pkgW.u8(0);
+      pkgW.u8(typeId); pkgW.u8(0); pkgW.u16(0); pkgW.u32(1); pkgW.u32(88);
+      pkgW.u32(64); for (let i = 0; i < 60; i++) pkgW.u8(0);
       pkgW.u32(0);
       pkgW.u16(8); pkgW.u16(0); pkgW.u32(keyIdx);
       pkgW.u16(8); pkgW.u8(0); pkgW.u8(0x03); pkgW.u32(strIdx);
       pkgW.patchU32(tSizePos, pkgW.len - tStart);
     }
-    writeType(1, 0, 0);
-    writeType(2, 1, 1);
+    writeType(1, 0, 0); writeType(2, 1, 1);
     pkgW.patchU32(pkgSizePos, pkgW.len);
     const pkgBytes = pkgW.toUint8Array();
-
     const w = new BinWriter(4096);
     w.u16(0x0002); w.u16(12);
-    const totalPos = w.len; w.u32(0);
-    w.u32(1);
-    w.bytes(globalPool);
-    w.bytes(pkgBytes);
+    const totalPos = w.len; w.u32(0); w.u32(1);
+    w.bytes(globalPool); w.bytes(pkgBytes);
     w.patchU32(totalPos, w.len);
     return w.toUint8Array();
   }
@@ -843,92 +826,53 @@
   function buildManifestAxml(cfg) {
     const ANDROID_NS = 'http://schemas.android.com/apk/res/android';
     const attrIds = [
-      ['label', 0x01010001],
-      ['icon', 0x01010002],
-      ['name', 0x01010003],
-      ['exported', 0x01010010],
-      ['screenOrientation', 0x0101001e],
-      ['configChanges', 0x0101001f],
-      ['minSdkVersion', 0x0101020c],
-      ['versionCode', 0x0101021b],
-      ['versionName', 0x0101021c],
-      ['targetSdkVersion', 0x01010270],
-      ['hardwareAccelerated', 0x010102d3],
-      ['usesCleartextTraffic', 0x010104ec]
+      ['label', 0x01010001], ['icon', 0x01010002], ['name', 0x01010003],
+      ['exported', 0x01010010], ['screenOrientation', 0x0101001e], ['configChanges', 0x0101001f],
+      ['minSdkVersion', 0x0101020c], ['versionCode', 0x0101021b], ['versionName', 0x0101021c],
+      ['targetSdkVersion', 0x01010270], ['hardwareAccelerated', 0x010102d3], ['usesCleartextTraffic', 0x010104ec]
     ];
     const strings = attrIds.map(a => a[0]);
-    const addStr = (s) => {
-      let i = strings.indexOf(s);
-      if (i === -1) { i = strings.length; strings.push(s); }
-      return i;
-    };
-
-    const nsPrefix = addStr('android');
-    const nsUri = addStr(ANDROID_NS);
-    addStr('manifest'); addStr('uses-sdk'); addStr('uses-permission');
-    addStr('application'); addStr('activity'); addStr('intent-filter');
-    addStr('action'); addStr('category');
-    addStr('package');
-    addStr(cfg.packageName);
-    addStr(cfg.versionName);
-    addStr('android.permission.INTERNET');
-    addStr(cfg.packageName + '.MainActivity');
-    addStr('android.intent.action.MAIN');
-    addStr('android.intent.category.LAUNCHER');
+    const addStr = (s) => { let i = strings.indexOf(s); if (i === -1) { i = strings.length; strings.push(s); } return i; };
+    const nsPrefix = addStr('android'), nsUri = addStr(ANDROID_NS);
+    ['manifest', 'uses-sdk', 'uses-permission', 'application', 'activity', 'intent-filter', 'action', 'category', 'package',
+      cfg.packageName, cfg.versionName, 'android.permission.INTERNET', cfg.packageName + '.MainActivity',
+      'android.intent.action.MAIN', 'android.intent.category.LAUNCHER'].forEach(addStr);
 
     const body = new BinWriter(4096);
-    // START_NAMESPACE
-    body.u16(0x0100); body.u16(16); body.u32(24);
-    body.u32(1); body.i32(-1); body.u32(nsPrefix); body.u32(nsUri);
+    body.u16(0x0100); body.u16(16); body.u32(24); body.u32(1); body.i32(-1); body.u32(nsPrefix); body.u32(nsUri);
 
     function startTag(name, attrs) {
       const start = body.len;
-      body.u16(0x0102); body.u16(16);
-      const szPos = body.len; body.u32(0);
-      body.u32(1); body.i32(-1);
-      body.i32(-1); // ns
-      body.u32(addStr(name));
-      body.u16(20); body.u16(20);
-      body.u16(attrs.length);
-      body.u16(0); body.u16(0); body.u16(0);
+      body.u16(0x0102); body.u16(16); const szPos = body.len; body.u32(0);
+      body.u32(1); body.i32(-1); body.i32(-1); body.u32(addStr(name));
+      body.u16(20); body.u16(20); body.u16(attrs.length); body.u16(0); body.u16(0); body.u16(0);
       for (const a of attrs) {
-        body.i32(a.ns ? nsUri : -1);
-        body.u32(addStr(a.name));
+        body.i32(a.ns ? nsUri : -1); body.u32(addStr(a.name));
         body.i32(a.type === 0x03 ? addStr(a.val) : -1);
         body.u16(8); body.u8(0); body.u8(a.type);
-        if (a.type === 0x03) body.u32(addStr(a.val));
-        else body.u32(a.val >>> 0);
+        body.u32(a.type === 0x03 ? addStr(a.val) : (a.val >>> 0));
       }
       body.patchU32(szPos, body.len - start);
     }
-    function endTag(name) {
-      body.u16(0x0103); body.u16(16); body.u32(24);
-      body.u32(1); body.i32(-1); body.i32(-1); body.u32(addStr(name));
-    }
+    function endTag(name) { body.u16(0x0103); body.u16(16); body.u32(24); body.u32(1); body.i32(-1); body.i32(-1); body.u32(addStr(name)); }
 
     startTag('manifest', [
       { ns: true, name: 'versionCode', type: 0x10, val: cfg.versionCode },
       { ns: true, name: 'versionName', type: 0x03, val: cfg.versionName },
       { ns: false, name: 'package', type: 0x03, val: cfg.packageName }
     ]);
-    startTag('uses-sdk', [
-      { ns: true, name: 'minSdkVersion', type: 0x10, val: 24 },
-      { ns: true, name: 'targetSdkVersion', type: 0x10, val: cfg.targetSdk }
-    ]);
+    startTag('uses-sdk', [{ ns: true, name: 'minSdkVersion', type: 0x10, val: 24 }, { ns: true, name: 'targetSdkVersion', type: 0x10, val: cfg.targetSdk }]);
     endTag('uses-sdk');
-
     if (cfg.internet) {
       startTag('uses-permission', [{ ns: true, name: 'name', type: 0x03, val: 'android.permission.INTERNET' }]);
       endTag('uses-permission');
     }
-
     startTag('application', [
       { ns: true, name: 'label', type: 0x01, val: 0x7F020000 },
       { ns: true, name: 'icon', type: 0x01, val: 0x7F010000 },
       { ns: true, name: 'hardwareAccelerated', type: 0x12, val: cfg.hwAccel ? 0xFFFFFFFF : 0 },
       { ns: true, name: 'usesCleartextTraffic', type: 0x12, val: cfg.cleartext ? 0xFFFFFFFF : 0 }
     ]);
-
     const orientVal = cfg.orientation === 'portrait' ? 1 : (cfg.orientation === 'landscape' ? 0 : -1);
     const actAttrs = [
       { ns: true, name: 'name', type: 0x03, val: cfg.packageName + '.MainActivity' },
@@ -937,21 +881,12 @@
     ];
     if (orientVal !== -1) actAttrs.push({ ns: true, name: 'screenOrientation', type: 0x10, val: orientVal });
     startTag('activity', actAttrs);
-
     startTag('intent-filter', []);
-    startTag('action', [{ ns: true, name: 'name', type: 0x03, val: 'android.intent.action.MAIN' }]);
-    endTag('action');
-    startTag('category', [{ ns: true, name: 'name', type: 0x03, val: 'android.intent.category.LAUNCHER' }]);
-    endTag('category');
+    startTag('action', [{ ns: true, name: 'name', type: 0x03, val: 'android.intent.action.MAIN' }]); endTag('action');
+    startTag('category', [{ ns: true, name: 'name', type: 0x03, val: 'android.intent.category.LAUNCHER' }]); endTag('category');
     endTag('intent-filter');
-
-    endTag('activity');
-    endTag('application');
-    endTag('manifest');
-
-    // END_NAMESPACE
-    body.u16(0x0101); body.u16(16); body.u32(24);
-    body.u32(1); body.i32(-1); body.u32(nsPrefix); body.u32(nsUri);
+    endTag('activity'); endTag('application'); endTag('manifest');
+    body.u16(0x0101); body.u16(16); body.u32(24); body.u32(1); body.i32(-1); body.u32(nsPrefix); body.u32(nsUri);
 
     const pool = writeStringPool(strings);
     const resMap = new BinWriter(128);
@@ -959,22 +894,119 @@
     for (const [, id] of attrIds) resMap.u32(id);
 
     const w = new BinWriter(4096);
-    w.u16(0x0003); w.u16(8);
-    const totalPos = w.len; w.u32(0);
-    w.bytes(pool);
-    w.bytes(resMap.toUint8Array());
-    w.bytes(body.toUint8Array());
+    w.u16(0x0003); w.u16(8); const totalPos = w.len; w.u32(0);
+    w.bytes(pool); w.bytes(resMap.toUint8Array()); w.bytes(body.toUint8Array());
     w.patchU32(totalPos, w.len);
     return w.toUint8Array();
   }
 
   // ============================================================================
-  // X.509 CERTIFICATE + APK SIGNATURE SCHEME V2 + ZIPALIGN ZIP BUILDER
+  // PROTOBUF AAB BUILDERS (BundleConfig.pb, resources.pb, Proto AndroidManifest)
+  // ============================================================================
+  function buildBundleConfigPb() {
+    return pbBuild((w) => {
+      const bt = pbBuild((bw) => pbFieldStr(bw, 2, '1.15.6'));
+      pbFieldBytes(w, 1, bt);
+    });
+  }
+
+  function buildResourcesPb(packageName, appName) {
+    const fileRef = pbBuild((w) => pbFieldBytes(w, 1, pbBuild((iw) => pbFieldBytes(iw, 1, pbBuild((fw) => pbFieldStr(fw, 1, 'res/mipmap-xxhdpi-v4/ic_launcher.png'))))));
+    const strVal = pbBuild((w) => pbFieldBytes(w, 1, pbBuild((iw) => pbFieldBytes(iw, 2, pbBuild((sw) => pbFieldStr(sw, 1, appName))))));
+
+    function makeEntry(id, name, valBytes) {
+      return pbBuild((w) => {
+        pbFieldBytes(w, 1, pbBuild((ew) => pbFieldVarint(ew, 1, id)));
+        pbFieldStr(w, 2, name);
+        pbFieldBytes(w, 5, pbBuild((cv) => { pbFieldBytes(cv, 1, new Uint8Array(0)); pbFieldBytes(cv, 2, valBytes); }));
+      });
+    }
+    function makeType(id, name, entryBytes) {
+      return pbBuild((w) => {
+        pbFieldBytes(w, 1, pbBuild((tw) => pbFieldVarint(tw, 1, id)));
+        pbFieldStr(w, 2, name);
+        pbFieldBytes(w, 3, entryBytes);
+      });
+    }
+    const pkg = pbBuild((w) => {
+      pbFieldBytes(w, 1, pbBuild((pw) => pbFieldVarint(pw, 1, 0x7F)));
+      pbFieldStr(w, 2, packageName);
+      pbFieldBytes(w, 3, makeType(1, 'mipmap', makeEntry(0, 'ic_launcher', fileRef)));
+      pbFieldBytes(w, 3, makeType(2, 'string', makeEntry(0, 'app_name', strVal)));
+    });
+    return pbBuild((w) => pbFieldBytes(w, 2, pkg));
+  }
+
+  function buildManifestProto(cfg) {
+    const ANDROID_NS = 'http://schemas.android.com/apk/res/android';
+    const attr = (ns, name, value, resId, itemBytes) => pbBuild((w) => {
+      if (ns) pbFieldStr(w, 1, ns);
+      pbFieldStr(w, 2, name);
+      pbFieldStr(w, 3, String(value));
+      if (resId) pbFieldVarint(w, 5, resId);
+      if (itemBytes) pbFieldBytes(w, 6, itemBytes);
+    });
+    const itemRef = (id) => pbBuild((w) => pbFieldBytes(w, 1, pbBuild((rw) => pbFieldVarint(rw, 1, id))));
+    const itemStr = (s) => pbBuild((w) => pbFieldBytes(w, 2, pbBuild((sw) => pbFieldStr(sw, 1, s))));
+    const itemInt = (n) => pbBuild((w) => pbFieldBytes(w, 7, pbBuild((pw) => pbFieldVarint(pw, 12, n))));
+    const itemHex = (n) => pbBuild((w) => pbFieldBytes(w, 7, pbBuild((pw) => pbFieldVarint(pw, 13, n))));
+    const itemBool = (b) => pbBuild((w) => pbFieldBytes(w, 7, pbBuild((pw) => pbFieldVarint(pw, 14, b ? 1 : 0))));
+
+    const elem = (name, attrs, children = [], nsDecls = []) => pbBuild((nw) => {
+      pbFieldBytes(nw, 1, pbBuild((ew) => {
+        for (const [p, u] of nsDecls) {
+          pbFieldBytes(ew, 1, pbBuild((dw) => { pbFieldStr(dw, 1, p); pbFieldStr(dw, 2, u); }));
+        }
+        pbFieldStr(ew, 3, name);
+        for (const a of attrs) pbFieldBytes(ew, 4, a);
+        for (const c of children) pbFieldBytes(ew, 5, c);
+      }));
+    });
+
+    const intentFilter = elem('intent-filter', [], [
+      elem('action', [attr(ANDROID_NS, 'name', 'android.intent.action.MAIN', 0x01010003, itemStr('android.intent.action.MAIN'))]),
+      elem('category', [attr(ANDROID_NS, 'name', 'android.intent.category.LAUNCHER', 0x01010003, itemStr('android.intent.category.LAUNCHER'))])
+    ]);
+
+    const actAttrs = [
+      attr(ANDROID_NS, 'name', cfg.packageName + '.MainActivity', 0x01010003, itemStr(cfg.packageName + '.MainActivity')),
+      attr(ANDROID_NS, 'exported', 'true', 0x01010010, itemBool(true)),
+      attr(ANDROID_NS, 'configChanges', '0x0da0', 0x0101001f, itemHex(0x0DA0))
+    ];
+    if (cfg.orientation === 'portrait') actAttrs.push(attr(ANDROID_NS, 'screenOrientation', '1', 0x0101001e, itemInt(1)));
+    else if (cfg.orientation === 'landscape') actAttrs.push(attr(ANDROID_NS, 'screenOrientation', '0', 0x0101001e, itemInt(0)));
+
+    const appNode = elem('application', [
+      attr(ANDROID_NS, 'label', '@string/app_name', 0x01010001, itemRef(0x7F020000)),
+      attr(ANDROID_NS, 'icon', '@mipmap/ic_launcher', 0x01010002, itemRef(0x7F010000)),
+      attr(ANDROID_NS, 'hardwareAccelerated', String(cfg.hwAccel), 0x010102d3, itemBool(cfg.hwAccel)),
+      attr(ANDROID_NS, 'usesCleartextTraffic', String(cfg.cleartext), 0x010104ec, itemBool(cfg.cleartext))
+    ], [elem('activity', actAttrs, [intentFilter])]);
+
+    const manifestChildren = [
+      elem('uses-sdk', [
+        attr(ANDROID_NS, 'minSdkVersion', '24', 0x0101020c, itemInt(24)),
+        attr(ANDROID_NS, 'targetSdkVersion', String(cfg.targetSdk), 0x01010270, itemInt(cfg.targetSdk))
+      ])
+    ];
+    if (cfg.internet) {
+      manifestChildren.push(elem('uses-permission', [attr(ANDROID_NS, 'name', 'android.permission.INTERNET', 0x01010003, itemStr('android.permission.INTERNET'))]));
+    }
+    manifestChildren.push(appNode);
+
+    return elem('manifest', [
+      attr(ANDROID_NS, 'versionCode', String(cfg.versionCode), 0x0101021b, itemInt(cfg.versionCode)),
+      attr(ANDROID_NS, 'versionName', cfg.versionName, 0x0101021c, itemStr(cfg.versionName)),
+      attr(null, 'package', cfg.packageName, 0, itemStr(cfg.packageName))
+    ], manifestChildren, [['android', ANDROID_NS]]);
+  }
+
+  // ============================================================================
+  // X.509 CERT + PKCS#7 (FOR .AAB) + APK SIG V2 (FOR .APK)
   // ============================================================================
   function derLen(len) {
     if (len < 128) return [len];
-    const b = [];
-    let n = len;
+    const b = []; let n = len;
     while (n > 0) { b.unshift(n & 0xFF); n >>= 8; }
     return [0x80 | b.length, ...b];
   }
@@ -996,15 +1028,12 @@
   }
   function derOid(oidBytes) { return derTag(0x06, new Uint8Array(oidBytes)); }
   function derUtf8(str) { return derTag(0x0C, enc.encode(str)); }
+  function derOctet(bytes) { return derTag(0x04, bytes); }
   function derUtcTime(date) {
     const p = (n) => String(n).padStart(2, '0');
     return derTag(0x17, enc.encode(p(date.getUTCFullYear() % 100) + p(date.getUTCMonth() + 1) + p(date.getUTCDate()) + p(date.getUTCHours()) + p(date.getUTCMinutes()) + p(date.getUTCSeconds()) + 'Z'));
   }
-  function derBitString(bytes) {
-    const out = new Uint8Array(bytes.length + 1);
-    out[0] = 0; out.set(bytes, 1);
-    return derTag(0x03, out);
-  }
+  function derBitString(bytes) { const out = new Uint8Array(bytes.length + 1); out[0] = 0; out.set(bytes, 1); return derTag(0x03, out); }
 
   async function ensureSigningKey(commonName = 'HTML2APK') {
     if (!state.keyPair) {
@@ -1013,18 +1042,43 @@
         true, ['sign', 'verify']
       );
     }
+    state.commonName = commonName;
     const spki = new Uint8Array(await crypto.subtle.exportKey('spki', state.keyPair.publicKey));
     const sha256Rsa = derSeq(derOid([0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0B]), new Uint8Array([0x05, 0x00]));
     const name = derSeq(derSet(derSeq(derOid([0x55, 0x04, 0x03]), derUtf8(commonName))));
     const now = new Date();
     const later = new Date(now.getTime() + 20 * 365 * 24 * 3600 * 1000);
-    const serial = new Uint8Array(8);
-    crypto.getRandomValues(serial);
-    serial[0] = (serial[0] & 0x7F) | 0x01;
-    const tbs = derSeq(derTag(0xA0, derInt(2)), derInt(serial), sha256Rsa, name, derSeq(derUtcTime(now), derUtcTime(later)), name, spki);
+    if (!state.serialBytes) {
+      state.serialBytes = new Uint8Array(8);
+      crypto.getRandomValues(state.serialBytes);
+      state.serialBytes[0] = (state.serialBytes[0] & 0x7F) | 0x01;
+    }
+    const tbs = derSeq(derTag(0xA0, derInt(2)), derInt(state.serialBytes), sha256Rsa, name, derSeq(derUtcTime(now), derUtcTime(later)), name, spki);
     const sig = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', state.keyPair.privateKey, tbs));
     state.certDer = derSeq(tbs, sha256Rsa, derBitString(sig));
     state.spki = spki;
+    state.issuerDer = name;
+  }
+
+  async function buildPkcs7SignedData(sfBytes) {
+    const sha256Alg = derSeq(derOid([0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01]), new Uint8Array([0x05, 0x00]));
+    const rsaAlg = derSeq(derOid([0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01]), new Uint8Array([0x05, 0x00]));
+    const sig = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', state.keyPair.privateKey, sfBytes));
+    const signerInfo = derSeq(
+      derInt(1),
+      derSeq(state.issuerDer, derInt(state.serialBytes)),
+      sha256Alg,
+      rsaAlg,
+      derOctet(sig)
+    );
+    const signedData = derSeq(
+      derInt(1),
+      derSet(sha256Alg),
+      derSeq(derOid([0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x01])),
+      derTag(0xA0, state.certDer),
+      derSet(signerInfo)
+    );
+    return derSeq(derOid([0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x02]), derTag(0xA0, signedData));
   }
 
   async function deflateRaw(bytes) {
@@ -1032,154 +1086,91 @@
     try {
       const cs = new CompressionStream('deflate-raw');
       const writer = cs.writable.getWriter();
-      writer.write(bytes);
-      writer.close();
-      const resp = new Response(cs.readable);
-      const compressed = new Uint8Array(await resp.arrayBuffer());
-      if (compressed.length < bytes.length) return { method: 8, data: compressed };
-      return { method: 0, data: bytes };
-    } catch {
-      return { method: 0, data: bytes };
-    }
+      writer.write(bytes); writer.close();
+      const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+      return compressed.length < bytes.length ? { method: 8, data: compressed } : { method: 0, data: bytes };
+    } catch { return { method: 0, data: bytes }; }
   }
 
-  async function buildSignedApk(entries) {
-    // entries: [{ name, data: Uint8Array, forceStore: boolean }]
+  async function buildZipArchive(entries, alignStore = true) {
     const localW = new BinWriter(65536);
     const cdRecords = [];
     const inspectorRows = [];
-
     for (const entry of entries) {
       const nameBytes = enc.encode(entry.name);
       const crc = crc32(entry.data);
       const comp = entry.forceStore ? { method: 0, data: entry.data } : await deflateRaw(entry.data);
       const localOff = localW.len;
-
-      // 4-byte ZipAlign for STORE entries!
       let extraLen = 0;
-      if (comp.method === 0) {
-        const dataStart = localOff + 30 + nameBytes.length;
-        const pad = (4 - (dataStart % 4)) % 4;
-        extraLen = pad;
+      if (alignStore && comp.method === 0) {
+        extraLen = (4 - ((localOff + 30 + nameBytes.length) % 4)) % 4;
       }
-
-      localW.u32(0x04034B50);
-      localW.u16(20);
-      localW.u16(0x0800); // UTF-8
-      localW.u16(comp.method);
-      localW.u16(0); localW.u16(0x5421);
-      localW.u32(crc);
-      localW.u32(comp.data.length);
-      localW.u32(entry.data.length);
-      localW.u16(nameBytes.length);
-      localW.u16(extraLen);
-      localW.bytes(nameBytes);
+      localW.u32(0x04034B50); localW.u16(20); localW.u16(0x0800); localW.u16(comp.method);
+      localW.u16(0); localW.u16(0x5421); localW.u32(crc);
+      localW.u32(comp.data.length); localW.u32(entry.data.length);
+      localW.u16(nameBytes.length); localW.u16(extraLen); localW.bytes(nameBytes);
       for (let i = 0; i < extraLen; i++) localW.u8(0);
       const dataOffset = localW.len;
       localW.bytes(comp.data);
-
-      cdRecords.push({
-        nameBytes, crc, method: comp.method,
-        compSize: comp.data.length, uncompSize: entry.data.length,
-        localOff
-      });
-      inspectorRows.push({
-        name: entry.name,
-        mode: comp.method === 0 ? `STORE (align:${dataOffset % 4})` : 'DEFLATE',
-        size: comp.data.length
-      });
+      cdRecords.push({ nameBytes, crc, method: comp.method, compSize: comp.data.length, uncompSize: entry.data.length, localOff });
+      inspectorRows.push({ name: entry.name, mode: comp.method === 0 ? `STORE (align:${dataOffset % 4})` : 'DEFLATE', size: comp.data.length });
     }
-
     const cdStart = localW.len;
     const section1 = localW.toUint8Array();
-
     const cdW = new BinWriter(4096);
     for (const r of cdRecords) {
-      cdW.u32(0x02014B50);
-      cdW.u16(20); cdW.u16(20);
-      cdW.u16(0x0800);
-      cdW.u16(r.method);
-      cdW.u16(0); cdW.u16(0x5421);
-      cdW.u32(r.crc);
-      cdW.u32(r.compSize);
-      cdW.u32(r.uncompSize);
-      cdW.u16(r.nameBytes.length);
-      cdW.u16(0); cdW.u16(0); cdW.u16(0); cdW.u16(0); cdW.u32(0);
-      cdW.u32(r.localOff);
-      cdW.bytes(r.nameBytes);
+      cdW.u32(0x02014B50); cdW.u16(20); cdW.u16(20); cdW.u16(0x0800); cdW.u16(r.method);
+      cdW.u16(0); cdW.u16(0x5421); cdW.u32(r.crc); cdW.u32(r.compSize); cdW.u32(r.uncompSize);
+      cdW.u16(r.nameBytes.length); cdW.u16(0); cdW.u16(0); cdW.u16(0); cdW.u16(0); cdW.u32(0);
+      cdW.u32(r.localOff); cdW.bytes(r.nameBytes);
     }
     const section2 = cdW.toUint8Array();
-
-    // EOCD with original cdStart for digest computation
     function makeEocd(cdOffsetVal) {
       const e = new BinWriter(22);
-      e.u32(0x06054B50);
-      e.u16(0); e.u16(0);
-      e.u16(cdRecords.length); e.u16(cdRecords.length);
-      e.u32(section2.length);
-      e.u32(cdOffsetVal);
-      e.u16(0);
+      e.u32(0x06054B50); e.u16(0); e.u16(0); e.u16(cdRecords.length); e.u16(cdRecords.length);
+      e.u32(section2.length); e.u32(cdOffsetVal); e.u16(0);
       return e.toUint8Array();
     }
-    const section3 = makeEocd(cdStart);
+    return { section1, section2, cdStart, makeEocd, inspectorRows };
+  }
 
-    // Compute APK Signature Scheme v2 Content Digest (1 MiB chunks)
+  async function buildSignedApk(entries) {
+    const { section1, section2, cdStart, makeEocd, inspectorRows } = await buildZipArchive(entries, true);
+    const section3 = makeEocd(cdStart);
     const CHUNK = 1048576;
     const chunkDigests = [];
     for (const sec of [section1, section2, section3]) {
       for (let off = 0; off < sec.length; off += CHUNK) {
         const slice = sec.subarray(off, Math.min(off + CHUNK, sec.length));
         const frame = new Uint8Array(5 + slice.length);
-        frame[0] = 0xA5;
-        new DataView(frame.buffer).setUint32(1, slice.length, true);
-        frame.set(slice, 5);
+        frame[0] = 0xA5; new DataView(frame.buffer).setUint32(1, slice.length, true); frame.set(slice, 5);
         chunkDigests.push(await sha256(frame));
       }
     }
     const topInput = new Uint8Array(5 + chunkDigests.length * 32);
-    topInput[0] = 0x5A;
-    new DataView(topInput.buffer).setUint32(1, chunkDigests.length, true);
+    topInput[0] = 0x5A; new DataView(topInput.buffer).setUint32(1, chunkDigests.length, true);
     chunkDigests.forEach((d, i) => topInput.set(d, 5 + i * 32));
     const contentDigest = await sha256(topInput);
 
-    // Build signed_data
-    const lp = (bytes) => {
-      const w = new BinWriter(4 + bytes.length);
-      w.u32(bytes.length);
-      w.bytes(bytes);
-      return w.toUint8Array();
-    };
-    const digestEntry = new BinWriter(40);
-    digestEntry.u32(0x0103); // RSASSA-PKCS1-v1_5 SHA-256
-    digestEntry.bytes(lp(contentDigest));
-
+    const lp = (bytes) => { const w = new BinWriter(4 + bytes.length); w.u32(bytes.length); w.bytes(bytes); return w.toUint8Array(); };
+    const digestEntry = new BinWriter(40); digestEntry.u32(0x0103); digestEntry.bytes(lp(contentDigest));
     const signedDataW = new BinWriter(1024);
     signedDataW.bytes(lp(lp(digestEntry.toUint8Array())));
     signedDataW.bytes(lp(lp(state.certDer)));
-    signedDataW.u32(0); // additional attributes
+    signedDataW.u32(0);
     const signedData = signedDataW.toUint8Array();
 
     const sigBytes = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', state.keyPair.privateKey, signedData));
-    const sigEntry = new BinWriter(300);
-    sigEntry.u32(0x0103);
-    sigEntry.bytes(lp(sigBytes));
-
+    const sigEntry = new BinWriter(300); sigEntry.u32(0x0103); sigEntry.bytes(lp(sigBytes));
     const signerW = new BinWriter(2048);
-    signerW.bytes(lp(signedData));
-    signerW.bytes(lp(lp(sigEntry.toUint8Array())));
-    signerW.bytes(lp(state.spki));
+    signerW.bytes(lp(signedData)); signerW.bytes(lp(lp(sigEntry.toUint8Array()))); signerW.bytes(lp(state.spki));
     const v2Value = lp(lp(signerW.toUint8Array()));
 
-    // Build APK Signing Block
     const pairLen = 4 + v2Value.length;
     const blockSizeExclFirst = 8 + pairLen + 8 + 16;
     const sigBlockW = new BinWriter(blockSizeExclFirst + 8);
-    sigBlockW.u64(blockSizeExclFirst);
-    sigBlockW.u64(pairLen);
-    sigBlockW.u32(0x7109871A);
-    sigBlockW.bytes(v2Value);
-    sigBlockW.u64(blockSizeExclFirst);
-    sigBlockW.bytes(enc.encode('APK Sig Block 42'));
+    sigBlockW.u64(blockSizeExclFirst); sigBlockW.u64(pairLen); sigBlockW.u32(0x7109871A); sigBlockW.bytes(v2Value);
+    sigBlockW.u64(blockSizeExclFirst); sigBlockW.bytes(enc.encode('APK Sig Block 42'));
     const sigBlock = sigBlockW.toUint8Array();
 
     const finalEocd = makeEocd(cdStart + sigBlock.length);
@@ -1189,37 +1180,56 @@
     apk.set(sigBlock, p); p += sigBlock.length;
     apk.set(section2, p); p += section2.length;
     apk.set(finalEocd, p);
-
     return { apk, inspectorRows };
   }
 
+  async function buildSignedAab(entries) {
+    let manifestStr = 'Manifest-Version: 1.0\r\nCreated-By: HTML to APK & AAB Studio\r\n\r\n';
+    const sfSections = [];
+    for (const e of entries) {
+      const digest = toBase64(await sha256(e.data));
+      const sec = `Name: ${e.name}\r\nSHA-256-Digest: ${digest}\r\n\r\n`;
+      manifestStr += sec;
+      sfSections.push({ name: e.name, secBytes: enc.encode(sec) });
+    }
+    const manifestBytes = enc.encode(manifestStr);
+    const manifestDigest = toBase64(await sha256(manifestBytes));
+    let sfStr = `Signature-Version: 1.0\r\nCreated-By: HTML to APK & AAB Studio\r\nSHA-256-Digest-Manifest: ${manifestDigest}\r\n\r\n`;
+    for (const s of sfSections) {
+      sfStr += `Name: ${s.name}\r\nSHA-256-Digest: ${toBase64(await sha256(s.secBytes))}\r\n\r\n`;
+    }
+    const sfBytes = enc.encode(sfStr);
+    const rsaBytes = await buildPkcs7SignedData(sfBytes);
+
+    const signedEntries = [
+      { name: 'META-INF/MANIFEST.MF', data: manifestBytes, forceStore: false },
+      { name: 'META-INF/CERT.SF', data: sfBytes, forceStore: false },
+      { name: 'META-INF/CERT.RSA', data: rsaBytes, forceStore: false },
+      ...entries
+    ];
+    const { section1, section2, cdStart, makeEocd, inspectorRows } = await buildZipArchive(signedEntries, false);
+    const eocd = makeEocd(cdStart);
+    const aab = new Uint8Array(section1.length + section2.length + eocd.length);
+    aab.set(section1, 0); aab.set(section2, section1.length); aab.set(eocd, section1.length + section2.length);
+    return { aab, inspectorRows };
+  }
+
   // ============================================================================
-  // EVENT HANDLERS & WORKFLOW
+  // UI EVENTS
   // ============================================================================
   function switchTab(mode) {
     state.mode = mode;
-    if (mode === 'files') {
-      $('tabFiles').className = 'px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 text-white transition cursor-pointer';
-      $('tabEditor').className = 'px-3 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer';
-      $('panelFiles').classList.remove('hidden');
-      $('panelEditor').classList.add('hidden');
-    } else {
-      $('tabEditor').className = 'px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 text-white transition cursor-pointer';
-      $('tabFiles').className = 'px-3 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer';
-      $('panelEditor').classList.remove('hidden');
-      $('panelFiles').classList.add('hidden');
-    }
+    $('tabFiles').className = mode === 'files' ? 'px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 text-white transition cursor-pointer' : 'px-3 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer';
+    $('tabEditor').className = mode === 'editor' ? 'px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 text-white transition cursor-pointer' : 'px-3 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer';
+    $('panelFiles').classList.toggle('hidden', mode !== 'files');
+    $('panelEditor').classList.toggle('hidden', mode !== 'editor');
   }
   $('tabFiles').addEventListener('click', () => switchTab('files'));
   $('tabEditor').addEventListener('click', () => switchTab('editor'));
 
   function refreshFileList() {
-    const list = $('fileList');
-    list.innerHTML = '';
-    if (state.stagedFiles.size === 0) {
-      $('fileListWrap').classList.add('hidden');
-      return;
-    }
+    const list = $('fileList'); list.innerHTML = '';
+    if (state.stagedFiles.size === 0) { $('fileListWrap').classList.add('hidden'); return; }
     $('fileListWrap').classList.remove('hidden');
     $('fileCountLabel').textContent = `${state.stagedFiles.size} file(s) staged`;
     for (const [name, bytes] of state.stagedFiles.entries()) {
@@ -1240,32 +1250,18 @@
     }
     if (!state.stagedFiles.has('index.html')) {
       const firstHtml = Array.from(state.stagedFiles.keys()).find(k => /\.html?$/i.test(k));
-      if (firstHtml) {
-        state.stagedFiles.set('index.html', state.stagedFiles.get(firstHtml));
-      }
+      if (firstHtml) state.stagedFiles.set('index.html', state.stagedFiles.get(firstHtml));
     }
-    refreshFileList();
-    showToast(`Added ${arr.length} file(s)`);
+    refreshFileList(); showToast(`Added ${arr.length} file(s)`);
   }
 
   $('fileInput').addEventListener('change', (e) => { if (e.target.files.length) addFiles(e.target.files); });
   const dz = $('dropZone');
   dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drop-active'); });
   dz.addEventListener('dragleave', () => dz.classList.remove('drop-active'));
-  dz.addEventListener('drop', (e) => {
-    e.preventDefault();
-    dz.classList.remove('drop-active');
-    if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
-  });
-  $('btnClearFiles').addEventListener('click', () => {
-    state.stagedFiles.clear();
-    $('fileInput').value = '';
-    refreshFileList();
-  });
-
-  $('htmlCodeInput').addEventListener('input', () => {
-    $('editorByteCount').textContent = `${enc.encode($('htmlCodeInput').value).length} bytes`;
-  });
+  dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('drop-active'); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+  $('btnClearFiles').addEventListener('click', () => { state.stagedFiles.clear(); $('fileInput').value = ''; refreshFileList(); });
+  $('htmlCodeInput').addEventListener('input', () => { $('editorByteCount').textContent = `${enc.encode($('htmlCodeInput').value).length} bytes`; });
 
   $('appName').addEventListener('input', () => {
     const slug = $('appName').value.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'webapp';
@@ -1282,35 +1278,39 @@
 
   $('iconBgColor').addEventListener('input', () => { state.customIconImage = null; renderIconPreview(); });
   $('iconGlyph').addEventListener('input', () => { state.customIconImage = null; renderIconPreview(); });
-  $('btnResetIcon').addEventListener('click', () => {
-    state.customIconImage = null;
-    $('iconUpload').value = '';
-    renderIconPreview();
-  });
+  $('btnResetIcon').addEventListener('click', () => { state.customIconImage = null; $('iconUpload').value = ''; renderIconPreview(); });
   $('iconUpload').addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    const file = e.target.files[0]; if (!file) return;
     const img = new Image();
     img.onload = () => { state.customIconImage = img; renderIconPreview(); URL.revokeObjectURL(img.src); };
     img.src = URL.createObjectURL(file);
   });
 
-  // Keystore Export / Import
+  function triggerDownload(bytes, filename, mime = 'application/octet-stream') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    a.download = filename;
+    a.click();
+  }
+
   $('btnExportKey').addEventListener('click', async () => {
     await ensureSigningKey($('appName').value.trim() || 'HTML2APK');
     const privJwk = await crypto.subtle.exportKey('jwk', state.keyPair.privateKey);
     const pubJwk = await crypto.subtle.exportKey('jwk', state.keyPair.publicKey);
-    const blob = new Blob([JSON.stringify({ privateKey: privJwk, publicKey: pubJwk }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${$('packageName').value.trim() || 'keystore'}.jwk.json`;
-    a.click();
+    triggerDownload(enc.encode(JSON.stringify({ privateKey: privJwk, publicKey: pubJwk }, null, 2)), `${$('packageName').value.trim() || 'keystore'}.jwk.json`, 'application/json');
     showToast('Signing key exported');
   });
 
+  $('btnExportPem').addEventListener('click', async () => {
+    await ensureSigningKey($('appName').value.trim() || 'HTML2APK');
+    const b64 = toBase64(state.certDer).match(/.{1,64}/g).join('\n');
+    const pem = `-----BEGIN CERTIFICATE-----\n${b64}\n-----END CERTIFICATE-----\n`;
+    triggerDownload(enc.encode(pem), `${$('packageName').value.trim() || 'upload_cert'}.pem`, 'application/x-pem-file');
+    showToast('Upload certificate (.pem) exported');
+  });
+
   $('importKeyInput').addEventListener('change', async (e) => {
-    const f = e.target.files[0];
-    if (!f) return;
+    const f = e.target.files[0]; if (!f) return;
     try {
       const jwk = JSON.parse(await f.text());
       const privateKey = await crypto.subtle.importKey('jwk', jwk.privateKey, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, true, ['sign']);
@@ -1319,145 +1319,139 @@
       $('keyStatusBadge').textContent = 'Imported Key';
       $('keyStatusBadge').className = 'text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25';
       showToast('Signing key imported');
-    } catch {
-      showToast('Invalid keystore JSON');
-    }
+    } catch { showToast('Invalid keystore JSON'); }
   });
 
-  // Load Sample HTML
+  $('btnDlStoreIcon').addEventListener('click', async () => {
+    const png = await getIconPngBytes(512);
+    triggerDownload(png, 'play-store-icon-512x512.png', 'image/png');
+    showToast('Downloaded 512×512 store icon');
+  });
+
+  $('btnDlFeatureGraphic').addEventListener('click', async () => {
+    const png = await getFeatureGraphicBytes($('appName').value.trim() || 'My Web App');
+    triggerDownload(png, 'play-store-feature-1024x500.png', 'image/png');
+    showToast('Downloaded 1024×500 feature graphic');
+  });
+
+  $('btnDlPrivacy').addEventListener('click', () => {
+    const appName = $('appName').value.trim() || 'My Web App';
+    const pkg = $('packageName').value.trim() || 'com.example.app';
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy Policy — ${appName}</title><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#1e293b}</style></head><body><h1>Privacy Policy for ${appName}</h1><p><strong>Package ID:</strong> ${pkg}</p><p><strong>Effective Date:</strong> ${new Date().toISOString().slice(0, 10)}</p><h2>1. Data Collection</h2><p>${appName} runs locally on your device and does not collect, sell, or share personal user data unless explicitly stated.</p><h2>2. Local Storage</h2><p>App preferences and state may be stored locally on your device.</p><h2>3. Contact</h2><p>For privacy questions, contact the app developer via the Google Play Store listing.</p></body></html>`;
+    triggerDownload(enc.encode(html), 'privacy-policy.html', 'text/html');
+    showToast('Downloaded privacy-policy.html');
+  });
+
   $('btnLoadSample').addEventListener('click', () => {
-    const sampleHtml = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Pocket Counter</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f172a; color: #f8fafc; }
-    .card { text-align: center; padding: 2rem; border-radius: 1.5rem; background: #1e293b; box-shadow: 0 20px 40px rgba(0,0,0,.4); width: min(90vw, 320px); }
-    .num { font-size: 4rem; font-weight: 800; color: #34d399; margin: 1rem 0; }
-    button { font-size: 1.25rem; padding: 0.75rem 1.5rem; border: 0; border-radius: 0.75rem; background: #10b981; color: #022c22; font-weight: 700; margin: 0.25rem; cursor: pointer; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h2>Pocket Counter</h2>
-    <div id="val" class="num">0</div>
-    <button onclick="set(-1)">-</button>
-    <button onclick="set(1)">+</button>
-  </div>
-  <script>
-    let n = 0;
-    try { n = Number(localStorage.getItem('cnt') || 0); } catch {}
-    document.getElementById('val').textContent = n;
-    function set(d) {
-      n += d;
-      document.getElementById('val').textContent = n;
-      try { localStorage.setItem('cnt', n); } catch {}
-    }
-  <\/script>
-</body>
-</html>`;
+    const sampleHtml = `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">\n  <title>Pocket Counter</title>\n  <style>\n    body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f172a; color: #f8fafc; }\n    .card { text-align: center; padding: 2rem; border-radius: 1.5rem; background: #1e293b; box-shadow: 0 20px 40px rgba(0,0,0,.4); width: min(90vw, 320px); }\n    .num { font-size: 4rem; font-weight: 800; color: #34d399; margin: 1rem 0; }\n    button { font-size: 1.25rem; padding: 0.75rem 1.5rem; border: 0; border-radius: 0.75rem; background: #10b981; color: #022c22; font-weight: 700; margin: 0.25rem; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <div class="card">\n    <h2>Pocket Counter</h2>\n    <div id="val" class="num">0</div>\n    <button onclick="set(-1)">-</button>\n    <button onclick="set(1)">+</button>\n  </div>\n  <script>\n    let n = 0;\n    try { n = Number(localStorage.getItem('cnt') || 0); } catch {}\n    document.getElementById('val').textContent = n;\n    function set(d) {\n      n += d;\n      document.getElementById('val').textContent = n;\n      try { localStorage.setItem('cnt', n); } catch {}\n    }\n  <\/script>\n</body>\n</html>`;
     $('htmlCodeInput').value = sampleHtml;
     $('editorByteCount').textContent = `${enc.encode(sampleHtml).length} bytes`;
     $('appName').value = 'Pocket Counter';
     $('packageName').value = 'com.example.pocketcounter';
-    validatePackage();
-    switchTab('editor');
+    validatePackage(); switchTab('editor');
     showToast('Sample HTML app loaded');
   });
 
   // ============================================================================
-  // BUILD & SIGN APK ACTION
+  // BUILD ACTION
   // ============================================================================
   $('btnBuildApk').addEventListener('click', async () => {
     $('buildLog').innerHTML = '';
     $('resultCard').classList.add('hidden');
-    if (!validatePackage()) {
-      logLine('Invalid Package ID (must be e.g. com.example.myapp)', 'err');
-      return;
-    }
+    $('btnDownloadAab').classList.add('hidden');
+    $('btnDownloadApk').classList.add('hidden');
+    if (!validatePackage()) { logLine('Invalid Package ID (must be e.g. com.example.myapp)', 'err'); return; }
 
     const cfg = {
       appName: $('appName').value.trim() || 'My Web App',
       packageName: $('packageName').value.trim(),
       versionName: $('versionName').value.trim() || '1.0.0',
       versionCode: Math.max(1, parseInt($('versionCode').value, 10) || 1),
-      targetSdk: parseInt($('targetSdk').value, 10) || 34,
+      targetSdk: parseInt($('targetSdk').value, 10) || 35,
       orientation: $('orientation').value,
       noTitle: $('optNoTitle').checked,
       internet: $('optInternet').checked,
       cleartext: $('optCleartext').checked,
       hwAccel: $('optHwAccel').checked
     };
+    const fmt = $('outputFormat').value;
 
     const webEntries = [];
     if (state.mode === 'editor') {
       const code = $('htmlCodeInput').value.trim();
-      if (!code) {
-        logLine('Paste HTML code or upload an HTML file first.', 'err');
-        return;
-      }
-      webEntries.push({ name: 'assets/www/index.html', data: enc.encode(code), forceStore: false });
+      if (!code) { logLine('Paste HTML code or upload an HTML file first.', 'err'); return; }
+      webEntries.push({ rel: 'index.html', data: enc.encode(code), forceStore: false });
     } else {
-      if (state.stagedFiles.size === 0) {
-        logLine('Upload an HTML file (or click "Load Sample HTML") first.', 'err');
-        return;
-      }
+      if (state.stagedFiles.size === 0) { logLine('Upload an HTML file (or click "Load Sample HTML") first.', 'err'); return; }
       for (const [rel, data] of state.stagedFiles.entries()) {
-        webEntries.push({ name: `assets/www/${rel}`, data, forceStore: /\.(png|jpg|jpeg|webp|mp3|ogg|woff2)$/i.test(rel) });
+        webEntries.push({ rel, data, forceStore: /\.(png|jpg|jpeg|webp|mp3|ogg|woff2)$/i.test(rel) });
       }
     }
 
     try {
       $('buildBadge').textContent = 'Building...';
       $('buildBadge').className = 'text-[11px] text-amber-300';
+      const slug = `${cfg.appName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'app'}-v${cfg.versionName}`;
 
-      logLine(`Bundling ${webEntries.length} web asset(s) into assets/www/...`);
-      const iconPng = await getIconPngBytes();
-      logLine(`Encoded 192x192 app icon (${iconPng.length} bytes)`);
-
-      const arscBytes = buildArsc(cfg.packageName, cfg.appName);
-      logLine(`Compiled resources.arsc (${arscBytes.length} bytes)`);
-
-      const manifestBytes = buildManifestAxml(cfg);
-      logLine(`Compiled binary AndroidManifest.xml (${manifestBytes.length} bytes)`);
-
+      logLine(`Bundling ${webEntries.length} web asset(s)...`);
+      const icon192 = await getIconPngBytes(192);
       const dexBytes = await buildDex(cfg.packageName, { noTitle: cfg.noTitle });
       logLine(`Compiled Dalvik classes.dex (${dexBytes.length} bytes)`, 'ok');
 
-      logLine('Preparing RSA-2048 X.509 signing certificate...');
       await ensureSigningKey(cfg.appName);
+      logLine('Prepared RSA-2048 X.509 signing certificate');
 
-      const allEntries = [
-        { name: 'AndroidManifest.xml', data: manifestBytes, forceStore: false },
-        { name: 'classes.dex', data: dexBytes, forceStore: false },
-        { name: 'resources.arsc', data: arscBytes, forceStore: true },
-        { name: 'res/mipmap-xxhdpi-v4/ic_launcher.png', data: iconPng, forceStore: true },
-        ...webEntries
-      ];
+      let inspectorRows = [];
+      let primaryBytes = null;
 
-      logLine('ZipAligning & signing with APK Signature Scheme v2...');
-      const { apk, inspectorRows } = await buildSignedApk(allEntries);
-      const digest = toHex(await sha256(apk));
+      if (fmt === 'aab' || fmt === 'both') {
+        const aabEntries = [
+          { name: 'BundleConfig.pb', data: buildBundleConfigPb(), forceStore: false },
+          { name: 'base/manifest/AndroidManifest.xml', data: buildManifestProto(cfg), forceStore: false },
+          { name: 'base/dex/classes.dex', data: dexBytes, forceStore: false },
+          { name: 'base/resources.pb', data: buildResourcesPb(cfg.packageName, cfg.appName), forceStore: false },
+          { name: 'base/res/mipmap-xxhdpi-v4/ic_launcher.png', data: icon192, forceStore: true },
+          ...webEntries.map(w => ({ name: `base/assets/www/${w.rel}`, data: w.data, forceStore: w.forceStore }))
+        ];
+        logLine('Building Protobuf App Bundle (.aab) + JAR PKCS#7 signature...');
+        const resAab = await buildSignedAab(aabEntries);
+        state.lastAabBytes = resAab.aab;
+        state.lastAabName = `${slug}.aab`;
+        inspectorRows = resAab.inspectorRows;
+        primaryBytes = resAab.aab;
+        $('btnDownloadAab').classList.remove('hidden');
+        logLine(`AAB ready (${(resAab.aab.length / 1024).toFixed(1)} KB)`, 'ok');
+      }
 
-      state.lastApkBytes = apk;
-      state.lastApkName = `${cfg.appName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'app'}-v${cfg.versionName}.apk`;
+      if (fmt === 'apk' || fmt === 'both') {
+        const apkEntries = [
+          { name: 'AndroidManifest.xml', data: buildManifestAxml(cfg), forceStore: false },
+          { name: 'classes.dex', data: dexBytes, forceStore: false },
+          { name: 'resources.arsc', data: buildArsc(cfg.packageName, cfg.appName), forceStore: true },
+          { name: 'res/mipmap-xxhdpi-v4/ic_launcher.png', data: icon192, forceStore: true },
+          ...webEntries.map(w => ({ name: `assets/www/${w.rel}`, data: w.data, forceStore: w.forceStore }))
+        ];
+        logLine('ZipAligning & signing .APK with APK Signature Scheme v2...');
+        const resApk = await buildSignedApk(apkEntries);
+        state.lastApkBytes = resApk.apk;
+        state.lastApkName = `${slug}.apk`;
+        if (fmt === 'apk') { inspectorRows = resApk.inspectorRows; primaryBytes = resApk.apk; }
+        $('btnDownloadApk').classList.remove('hidden');
+        logLine(`APK ready (${(resApk.apk.length / 1024).toFixed(1)} KB)`, 'ok');
+      }
+
+      const digest = toHex(await sha256(primaryBytes));
       state.lastSha256 = digest;
-
-      logLine(`Build succeeded! Total APK size: ${(apk.length / 1024).toFixed(1)} KB`, 'ok');
       $('buildBadge').textContent = 'Done';
       $('buildBadge').className = 'text-[11px] text-emerald-400';
-
-      $('resultSize').textContent = `${(apk.length / 1024).toFixed(1)} KB`;
+      $('resultSize').textContent = `${(primaryBytes.length / 1024).toFixed(1)} KB`;
       $('resultMeta').textContent = `${cfg.packageName} · v${cfg.versionName} (${cfg.versionCode}) · API ${cfg.targetSdk}`;
       $('resultSha').textContent = digest;
       $('resultCard').classList.remove('hidden');
 
       $('inspectorEmpty').classList.add('hidden');
       $('inspectorTableWrap').classList.remove('hidden');
-      const tbody = $('inspectorBody');
-      tbody.innerHTML = '';
+      const tbody = $('inspectorBody'); tbody.innerHTML = '';
       for (const row of inspectorRows) {
         const tr = document.createElement('tr');
         tr.innerHTML = `<td class="px-2.5 py-1.5 truncate max-w-[180px]">${row.name}</td><td class="px-2.5 py-1.5 text-emerald-400">${row.mode}</td><td class="px-2.5 py-1.5 text-right">${row.size} B</td>`;
@@ -1470,27 +1464,24 @@
     }
   });
 
+  $('btnDownloadAab').addEventListener('click', () => {
+    if (!state.lastAabBytes) return;
+    triggerDownload(state.lastAabBytes, state.lastAabName, 'application/octet-stream');
+    showToast(`Downloading ${state.lastAabName}`);
+  });
+
   $('btnDownloadApk').addEventListener('click', () => {
     if (!state.lastApkBytes) return;
-    const blob = new Blob([state.lastApkBytes], { type: 'application/vnd.android.package-archive' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = state.lastApkName;
-    a.click();
+    triggerDownload(state.lastApkBytes, state.lastApkName, 'application/vnd.android.package-archive');
     showToast(`Downloading ${state.lastApkName}`);
   });
 
   $('btnCopySha').addEventListener('click', async () => {
     if (!state.lastSha256) return;
-    try {
-      await navigator.clipboard.writeText(state.lastSha256);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = state.lastSha256;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
+    try { await navigator.clipboard.writeText(state.lastSha256); }
+    catch {
+      const ta = document.createElement('textarea'); ta.value = state.lastSha256;
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
     }
     showToast('SHA-256 copied');
   });
@@ -1519,9 +1510,7 @@
       });
     }
     $('footerVersion').addEventListener('click', () => {
-      taps++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { taps = 0; }, 1500);
+      taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 1500);
       if (taps >= 5) { taps = 0; openVerifyModal(); }
     });
     document.addEventListener('keydown', (e) => {
