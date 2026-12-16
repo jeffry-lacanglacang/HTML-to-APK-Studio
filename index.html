@@ -84,6 +84,7 @@
           </div>
           <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800">
             <button id="tabFiles" type="button" class="px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 text-white transition cursor-pointer">Upload Files</button>
+            <button id="tabGithub" type="button" class="px-3 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer">From GitHub</button>
             <button id="tabEditor" type="button" class="px-3 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer">Paste HTML</button>
           </div>
         </div>
@@ -114,6 +115,23 @@
           <div class="flex items-center justify-between text-xs text-slate-400">
             <span id="editorByteCount">0 bytes</span>
             <span>Saved as <code class="text-emerald-300">assets/www/index.html</code></span>
+          </div>
+        </div>
+
+        <!-- GitHub Loader Panel -->
+        <div id="panelGithub" class="hidden space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="githubUrlInput" type="url" placeholder="https://github.com/user/repo/blob/main/index.html" class="flex-1 min-h-[44px] px-3 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-emerald-500 outline-none text-white font-mono text-sm" />
+            <button id="btnFetchGithub" type="button" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition shrink-0 cursor-pointer">
+              Fetch HTML
+            </button>
+          </div>
+          <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="optBundleRepoAssets" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+            <span>Also bundle sibling CSS/JS/image assets from the same GitHub folder</span>
+          </label>
+          <div id="githubStatus" class="text-xs text-slate-400 rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2">
+            Supports <code class="text-emerald-300">github.com/.../blob/...</code>, <code class="text-emerald-300">raw.githubusercontent.com</code>, <code class="text-emerald-300">*.github.io</code>, or a repo URL.
           </div>
         </div>
       </section>
@@ -1219,13 +1237,107 @@
   // ============================================================================
   function switchTab(mode) {
     state.mode = mode;
-    $('tabFiles').className = mode === 'files' ? 'px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 text-white transition cursor-pointer' : 'px-3 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer';
-    $('tabEditor').className = mode === 'editor' ? 'px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 text-white transition cursor-pointer' : 'px-3 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer';
+    const active = 'px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 text-white transition cursor-pointer';
+    const inactive = 'px-3 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer';
+    $('tabFiles').className = mode === 'files' ? active : inactive;
+    $('tabGithub').className = mode === 'github' ? active : inactive;
+    $('tabEditor').className = mode === 'editor' ? active : inactive;
     $('panelFiles').classList.toggle('hidden', mode !== 'files');
+    $('panelGithub').classList.toggle('hidden', mode !== 'github');
     $('panelEditor').classList.toggle('hidden', mode !== 'editor');
   }
   $('tabFiles').addEventListener('click', () => switchTab('files'));
+  $('tabGithub').addEventListener('click', () => switchTab('github'));
   $('tabEditor').addEventListener('click', () => switchTab('editor'));
+
+  function parseGithubUrl(rawUrl) {
+    const u = new URL(rawUrl.trim());
+    if (u.hostname === 'raw.githubusercontent.com') {
+      const parts = u.pathname.split('/').filter(Boolean);
+      if (parts.length < 4) throw new Error('Invalid raw.githubusercontent.com URL');
+      return { owner: parts[0], repo: parts[1], branch: parts[2], path: parts.slice(3).join('/'), rawUrl: u.toString() };
+    }
+    if (u.hostname === 'github.com' || u.hostname === 'www.github.com') {
+      const parts = u.pathname.split('/').filter(Boolean);
+      if (parts.length < 2) throw new Error('Enter a GitHub repository or file URL');
+      const owner = parts[0], repo = parts[1].replace(/\.git$/, '');
+      if (parts.length >= 5 && (parts[2] === 'blob' || parts[2] === 'raw')) {
+        const branch = parts[3], path = parts.slice(4).join('/');
+        return { owner, repo, branch, path, rawUrl: `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path}` };
+      }
+      return { owner, repo, branch: null, path: 'index.html', rawUrl: null };
+    }
+    if (u.hostname.endsWith('.github.io')) {
+      const owner = u.hostname.split('.')[0];
+      const parts = u.pathname.split('/').filter(Boolean);
+      const repo = parts[0] || owner;
+      const target = u.pathname.endsWith('/') ? u.toString() + 'index.html' : u.toString();
+      return { owner, repo, branch: null, path: 'index.html', rawUrl: target };
+    }
+    throw new Error('URL must be github.com, raw.githubusercontent.com, or *.github.io');
+  }
+
+  $('btnFetchGithub').addEventListener('click', async () => {
+    const rawInput = $('githubUrlInput').value.trim();
+    if (!rawInput) { showToast('Paste a GitHub URL first'); return; }
+    const st = $('githubStatus');
+    st.textContent = 'Fetching from GitHub...';
+    st.className = 'text-xs text-amber-300 rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2';
+    try {
+      const info = parseGithubUrl(rawInput);
+      let fetchUrl = info.rawUrl;
+      let branch = info.branch;
+      if (!fetchUrl) {
+        const repoResp = await fetch(`https://api.github.com/repos/${info.owner}/${info.repo}`);
+        if (!repoResp.ok) throw new Error(`GitHub repo lookup failed (${repoResp.status})`);
+        const repoJson = await repoResp.json();
+        branch = repoJson.default_branch || 'main';
+        fetchUrl = `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${branch}/${info.path}`;
+      }
+      const resp = await fetch(fetchUrl);
+      if (!resp.ok) throw new Error(`Could not fetch file (${resp.status}). Is the repo public?`);
+      const htmlBytes = new Uint8Array(await resp.arrayBuffer());
+      const htmlText = new TextDecoder().decode(htmlBytes);
+
+      state.stagedFiles.clear();
+      state.stagedFiles.set('index.html', htmlBytes);
+
+      if ($('optBundleRepoAssets').checked && branch) {
+        const dir = info.path.includes('/') ? info.path.slice(0, info.path.lastIndexOf('/')) : '';
+        const listResp = await fetch(`https://api.github.com/repos/${info.owner}/${info.repo}/contents/${dir}?ref=${encodeURIComponent(branch)}`);
+        if (listResp.ok) {
+          const items = await listResp.json();
+          if (Array.isArray(items)) {
+            for (const item of items) {
+              if (item.type === 'file' && item.download_url && item.name !== info.path.split('/').pop() && /\.(css|js|json|png|jpe?g|svg|webp|woff2|mp3|wav)$/i.test(item.name)) {
+                const ar = await fetch(item.download_url);
+                if (ar.ok) state.stagedFiles.set(item.name, new Uint8Array(await ar.arrayBuffer()));
+              }
+            }
+          }
+        }
+      }
+
+      const titleMatch = htmlText.match(/<title[^>]*>([^<]+)<\/title>/i);
+      if (titleMatch && titleMatch[1].trim()) {
+        $('appName').value = titleMatch[1].trim().slice(0, 40);
+      } else {
+        $('appName').value = info.repo.replace(/[-_]+/g, ' ').slice(0, 40);
+      }
+      const safeOwner = info.owner.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'user';
+      const safeRepo = info.repo.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'app';
+      $('packageName').value = `io.github.${safeOwner}.${safeRepo}`;
+      validatePackage();
+      refreshFileList();
+      switchTab('files');
+      st.textContent = `Loaded ${state.stagedFiles.size} file(s) from ${info.owner}/${info.repo}`;
+      st.className = 'text-xs text-emerald-300 rounded-xl bg-slate-950/60 border border-emerald-500/30 px-3 py-2';
+      showToast(`Loaded from ${info.owner}/${info.repo}`);
+    } catch (err) {
+      st.textContent = `Error: ${err.message}`;
+      st.className = 'text-xs text-rose-400 rounded-xl bg-slate-950/60 border border-rose-500/30 px-3 py-2';
+    }
+  });
 
   function refreshFileList() {
     const list = $('fileList'); list.innerHTML = '';
