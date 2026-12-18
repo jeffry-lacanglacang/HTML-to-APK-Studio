@@ -307,7 +307,7 @@
               <button id="btnExportKey" type="button" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 cursor-pointer">Export Key</button>
               <button id="btnExportPem" type="button" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 cursor-pointer">Export .PEM</button>
               <label for="importKeyInput" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 cursor-pointer inline-flex items-center">Import Key</label>
-              <input id="importKeyInput" type="file" accept=".json" class="hidden" />
+              <input id="importKeyInput" type="file" accept=".json,application/json,text/plain,*/*" class="hidden" />
             </div>
           </div>
         </div>
@@ -334,6 +334,10 @@
           </svg>
           Build &amp; Sign Package
         </button>
+
+        <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 px-3 py-2 text-[11px] text-amber-200/90 leading-relaxed">
+          Direct browser builds use a minimal <code class="text-amber-100">WebView</code> wrapper without native file pickers or download callbacks. For native <strong>JSON / file import &amp; export</strong>, use <strong>Export Gradle Project (.zip)</strong> below.
+        </div>
 
         <!-- Build Console -->
         <div class="space-y-2">
@@ -377,10 +381,10 @@
       <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-semibold text-white">Android Studio &amp; GitHub Actions</h3>
-          <span class="text-[11px] text-cyan-400">Gradle Bridge</span>
+          <span class="text-[11px] text-emerald-400">Native File I/O</span>
         </div>
         <p class="text-xs text-slate-400 leading-relaxed">
-          Export a complete <strong class="text-slate-200">Gradle Android Studio project</strong> (<code class="text-emerald-300">MainActivity.java</code>, <code class="text-emerald-300">AndroidManifest.xml</code>, mipmaps, assets) plus a ready-to-push GitHub Actions workflow.
+          Export a complete <strong class="text-slate-200">Gradle Android Studio project</strong> (<code class="text-emerald-300">MainActivity.java</code> with <code class="text-cyan-300">onShowFileChooser</code>, <code class="text-cyan-300">DownloadListener</code>, and <code class="text-cyan-300">Android.saveFile</code> bridge for JSON/file import &amp; export) plus a ready-to-push GitHub Actions workflow.
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button id="btnExportGradleZip" type="button" class="min-h-[44px] px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-xs transition cursor-pointer">
@@ -1670,16 +1674,38 @@ ${perms}
     const mainActivityJava = `package ${cfg.packageName};
 
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
+import android.util.Base64;
 import android.view.Window;
+import android.webkit.DownloadListener;
+import android.webkit.JavascriptInterface;
+import android.webkit.URLUtil;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import java.io.OutputStream;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
+    private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
+    private static final int SAVE_FILE_REQUEST_CODE = 1002;
+
     private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
+    private byte[] pendingSaveBytes;
+    private String pendingSaveName;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -1699,10 +1725,174 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         s.setMediaPlaybackRequiresUserGesture(false);
 
+        // Register native save bridge for JSON / text file exports from JS
+        AndroidBridge bridge = new AndroidBridge();
+        webView.addJavascriptInterface(bridge, "Android");
+        webView.addJavascriptInterface(bridge, "AndroidBridge");
+
         webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
+
+        // Handle <input type="file"> (including .json imports)
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view,
+                                             ValueCallback<Uri[]> callback,
+                                             FileChooserParams params) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                    filePathCallback = null;
+                }
+                filePathCallback = callback;
+
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                // Use */* so Android's document picker never hides .json files
+                intent.setType("*/*");
+                if (params != null && params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                }
+
+                try {
+                    startActivityForResult(Intent.createChooser(intent, "Select file"), FILE_CHOOSER_REQUEST_CODE);
+                    return true;
+                } catch (ActivityNotFoundException e) {
+                    filePathCallback = null;
+                    Toast.makeText(MainActivity.this, "No file manager available", Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+            }
+        });
+
+        // Handle <a download> for data: and http(s): URLs
+        webView.setDownloadListener(new DownloadListener() {
+            @Override
+            public void onDownloadStart(String url, String userAgent, String contentDisposition,
+                                        String mimeType, long contentLength) {
+                String filename = URLUtil.guessFileName(url, contentDisposition, mimeType);
+                if (url != null && url.startsWith("data:")) {
+                    saveDataUrl(url, filename, mimeType);
+                } else if (url != null && (url.startsWith("http://") || url.startsWith("https://"))) {
+                    try {
+                        DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
+                        req.setMimeType(mimeType);
+                        req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                        req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename);
+                        DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                        if (dm != null) {
+                            dm.enqueue(req);
+                            Toast.makeText(MainActivity.this, "Downloading " + filename, Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (Exception e) {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    }
+                } else {
+                    Toast.makeText(MainActivity.this, "Use Android.saveFile() or data: URL for exports", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
         setContentView(webView);
         webView.loadUrl("${web.startUrl}");
+    }
+
+    private void saveDataUrl(String dataUrl, String fallbackName, String fallbackMime) {
+        try {
+            int commaIdx = dataUrl.indexOf(',');
+            if (commaIdx < 0) return;
+            String header = dataUrl.substring(5, commaIdx);
+            String payload = dataUrl.substring(commaIdx + 1);
+            boolean isBase64 = header.endsWith(";base64");
+            String mime = header.split(";")[0];
+            if (mime.isEmpty()) {
+                mime = (fallbackMime != null && !fallbackMime.isEmpty()) ? fallbackMime : "application/octet-stream";
+            }
+            byte[] bytes = isBase64
+                    ? Base64.decode(payload, Base64.DEFAULT)
+                    : URLDecoder.decode(payload, "UTF-8").getBytes(StandardCharsets.UTF_8);
+            String name = (fallbackName != null && !fallbackName.isEmpty()) ? fallbackName : "export.json";
+            startCreateDocument(name, mime, bytes);
+        } catch (Exception e) {
+            Toast.makeText(this, "Export failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void startCreateDocument(String filename, String mimeType, byte[] bytes) {
+        pendingSaveBytes = bytes;
+        pendingSaveName = (filename != null && !filename.trim().isEmpty()) ? filename.trim() : "export.json";
+        String safeMime = (mimeType != null && !mimeType.trim().isEmpty()) ? mimeType.trim() : "application/octet-stream";
+
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType(safeMime);
+        intent.putExtra(Intent.EXTRA_TITLE, pendingSaveName);
+        try {
+            startActivityForResult(intent, SAVE_FILE_REQUEST_CODE);
+        } catch (ActivityNotFoundException e) {
+            pendingSaveBytes = null;
+            pendingSaveName = null;
+            Toast.makeText(this, "No document saver available", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
+            if (filePathCallback == null) return;
+            Uri[] results = null;
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                ClipData clip = data.getClipData();
+                if (clip != null && clip.getItemCount() > 0) {
+                    results = new Uri[clip.getItemCount()];
+                    for (int i = 0; i < clip.getItemCount(); i++) {
+                        results[i] = clip.getItemAt(i).getUri();
+                    }
+                } else {
+                    results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                }
+            }
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+            return;
+        }
+
+        if (requestCode == SAVE_FILE_REQUEST_CODE) {
+            byte[] bytes = pendingSaveBytes;
+            String name = pendingSaveName;
+            pendingSaveBytes = null;
+            pendingSaveName = null;
+            if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null && bytes != null) {
+                Uri uri = data.getData();
+                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    if (out != null) {
+                        out.write(bytes);
+                        out.flush();
+                        Toast.makeText(this, "Saved: " + (name != null ? name : "file"), Toast.LENGTH_SHORT).show();
+                    }
+                } catch (Exception e) {
+                    Toast.makeText(this, "Save failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                }
+            }
+        }
+    }
+
+    public class AndroidBridge {
+        @JavascriptInterface
+        public void saveFile(final String filename, final String content) {
+            saveFile(filename, content, "application/json");
+        }
+
+        @JavascriptInterface
+        public void saveFile(final String filename, final String content, final String mimeType) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    byte[] bytes = (content != null ? content : "").getBytes(StandardCharsets.UTF_8);
+                    startCreateDocument(filename, mimeType, bytes);
+                }
+            });
+        }
     }
 
     @Override
@@ -1721,7 +1911,7 @@ public class MainActivity extends Activity {
     const appBuildGradle = `plugins {\n    id 'com.android.application'\n}\n\nandroid {\n    namespace '${cfg.packageName}'\n    compileSdk ${cfg.targetSdk}\n\n    defaultConfig {\n        applicationId "${cfg.packageName}"\n        minSdk 24\n        targetSdk ${cfg.targetSdk}\n        versionCode ${cfg.versionCode}\n        versionName "${cfg.versionName}"\n    }\n\n    signingConfigs {\n        release {\n            def ksPath = System.getenv("KEYSTORE_PATH") ?: "release-key.jks"\n            if (file(ksPath).exists()) {\n                storeFile file(ksPath)\n                storePassword System.getenv("KEYSTORE_PASSWORD")\n                keyAlias System.getenv("KEY_ALIAS")\n                keyPassword System.getenv("KEY_PASSWORD")\n            }\n        }\n    }\n\n    buildTypes {\n        release {\n            minifyEnabled false\n            if (System.getenv("KEYSTORE_PASSWORD")) {\n                signingConfig signingConfigs.release\n            }\n        }\n    }\n\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n}\n`;
     const gradleProps = `org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\n`;
     const stringsXml = `<resources>\n    <string name="app_name">${cfg.appName.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</string>\n</resources>\n`;
-    const readme = `# ${cfg.appName}\n\nExported from **HTML to APK & AAB Studio v3.0**.\n\n## How to Build\n1. Open this folder in **Android Studio** (Gradle sync will configure the wrapper automatically), OR\n2. Push to **GitHub** and run the included \`.github/workflows/build-apk.yml\` workflow.\n`;
+    const readme = `# ${cfg.appName}\n\nExported from **HTML to APK & AAB Studio v3.0**.\n\nIncludes native Android WebView support for:\n- File imports (\`WebChromeClient.onShowFileChooser\` with \`*/*\` filter so \`.json\` files are selectable)\n- File exports (\`window.Android.saveFile(filename, content)\` / \`window.AndroidBridge.saveFile(...)\` via Storage Access Framework \`ACTION_CREATE_DOCUMENT\`)\n- \`DownloadListener\` for \`data:\` and \`http(s):\` downloads\n\n## How to Build\n1. Open this folder in **Android Studio** (Gradle sync will configure the wrapper automatically), OR\n2. Push to **GitHub** and run the included \`.github/workflows/build-apk.yml\` workflow.\n`;
 
     const densities = [['mipmap-mdpi', 48], ['mipmap-hdpi', 72], ['mipmap-xhdpi', 96], ['mipmap-xxhdpi', 144], ['mipmap-xxxhdpi', 192]];
     const iconEntries = [];
@@ -1747,7 +1937,7 @@ public class MainActivity extends Activity {
     const slug = `${cfg.appName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'android-app'}-studio-project.zip`;
     triggerDownload(zip, slug, 'application/zip');
     showToast('Exported Gradle Android Studio project (.zip)');
-    logLine(`Exported Gradle project: ${slug} (${(zip.length / 1024).toFixed(1)} KB)`, 'ok');
+    logLine(`Exported Gradle project with native JSON file I/O: ${slug} (${(zip.length / 1024).toFixed(1)} KB)`, 'ok');
   }
 
   // ============================================================================
@@ -2015,10 +2205,17 @@ public class MainActivity extends Activity {
   });
 
   function triggerDownload(bytes, filename, mime = 'application/octet-stream') {
+    const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    a.href = url;
     a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
     a.click();
+    setTimeout(() => {
+      try { a.remove(); } catch {}
+      URL.revokeObjectURL(url);
+    }, 10000);
   }
 
   $('btnDlMipmaps').addEventListener('click', async () => {
@@ -2049,7 +2246,8 @@ public class MainActivity extends Activity {
   $('importKeyInput').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
     try {
-      const jwk = JSON.parse(await f.text());
+      const text = (await f.text()).replace(/^\uFEFF/, '');
+      const jwk = JSON.parse(text);
       const privateKey = await crypto.subtle.importKey('jwk', jwk.privateKey, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, true, ['sign']);
       const publicKey = await crypto.subtle.importKey('jwk', jwk.publicKey, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, true, ['verify']);
       state.keyPair = { privateKey, publicKey };
@@ -2112,6 +2310,7 @@ public class MainActivity extends Activity {
       const icon192 = await getIconPngBytes(192);
       const dexBytes = await buildDex(cfg.packageName, { noTitle: cfg.noTitle, startUrl });
       logLine(`Compiled Dalvik classes.dex (${dexBytes.length} bytes)`, 'ok');
+      logLine('Note: Direct .dex build omits native file chooser/download callbacks. Use Gradle Export for native JSON import/export.', 'warn');
 
       await ensureSigningKey(cfg.appName);
       logLine('Prepared RSA-2048 X.509 signing certificate');
@@ -2194,4 +2393,4 @@ public class MainActivity extends Activity {
 })();
 </script>
 </body>
-  </html>
+</html>
