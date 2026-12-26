@@ -52,6 +52,38 @@
     .mask-circle { border-radius: 9999px; }
     .mask-squircle { border-radius: 28%; }
     .mask-rounded { border-radius: 18%; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    @keyframes h2a-spin { to { transform: rotate(360deg); } }
+    @keyframes h2a-indeterminate {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .h2a-spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 3px solid rgba(148, 163, 184, 0.25);
+      border-top-color: #10b981;
+      animation: h2a-spin 0.8s linear infinite;
+    }
+    .h2a-bar-track {
+      width: 168px;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+    .h2a-bar-fill {
+      width: 45%;
+      height: 100%;
+      border-radius: 9999px;
+      background: #10b981;
+      animation: h2a-indeterminate 1.15s ease-in-out infinite;
+    }
+    #previewSplashOverlay {
+      transition: opacity 0.28s ease;
+    }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
@@ -566,6 +598,59 @@
             </label>
           </div>
         </div>
+
+        <!-- Loading Screen (Splash) Options -->
+        <div class="space-y-3 pt-1">
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-200">Enable Loading Screen</div>
+              <div class="text-[11px] text-slate-400">Shows an app launch splash overlay while the WebView initializes</div>
+            </div>
+            <input id="optLoadingScreen" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+          </label>
+          <div id="loadingScreenConfig" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800">
+            <div>
+              <label for="splashStyle" class="block text-xs font-medium text-slate-300 mb-1.5">Loading Style</label>
+              <select id="splashStyle" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-emerald-500 outline-none text-white text-xs">
+                <option value="spinner" selected>App Icon + Spinner</option>
+                <option value="bar">App Icon + Progress Bar</option>
+                <option value="minimal">Minimal Spinner Only</option>
+              </select>
+            </div>
+            <div>
+              <label for="splashDuration" class="block text-xs font-medium text-slate-300 mb-1.5">Minimum Duration</label>
+              <select id="splashDuration" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-emerald-500 outline-none text-white text-xs">
+                <option value="800">0.8s (Fast)</option>
+                <option value="1500" selected>1.5s (Standard)</option>
+                <option value="2500">2.5s (Extended)</option>
+                <option value="3500">3.5s (Showcase)</option>
+              </select>
+            </div>
+            <div>
+              <label for="splashBgColor" class="block text-xs font-medium text-slate-300 mb-1.5">Background Color</label>
+              <div class="flex items-center gap-2">
+                <input id="splashBgColor" type="color" value="#0b1120" class="w-12 h-11 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer" />
+                <input id="splashBgHex" type="text" value="#0b1120" class="flex-1 min-h-[44px] px-3 rounded-xl bg-slate-950/80 border border-slate-700 text-white font-mono text-sm" />
+              </div>
+            </div>
+            <div>
+              <label for="splashAccentColor" class="block text-xs font-medium text-slate-300 mb-1.5">Spinner / Bar Color</label>
+              <div class="flex items-center gap-2">
+                <input id="splashAccentColor" type="color" value="#10b981" class="w-12 h-11 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer" />
+                <input id="splashAccentHex" type="text" value="#10b981" class="flex-1 min-h-[44px] px-3 rounded-xl bg-slate-950/80 border border-slate-700 text-white font-mono text-sm" />
+              </div>
+            </div>
+            <div class="sm:col-span-2 flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
+              <div class="flex-1">
+                <label for="splashSubtitle" class="block text-xs font-medium text-slate-300 mb-1.5">Loading Message (optional)</label>
+                <input id="splashSubtitle" type="text" value="Loading..." maxlength="50" placeholder="e.g. Starting app..." class="w-full min-h-[44px] px-3 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-emerald-500 outline-none text-white text-sm" />
+              </div>
+              <button id="btnPreviewSplash" type="button" class="min-h-[44px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300 transition cursor-pointer shrink-0">
+                Preview Splash
+              </button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- Step 3: Adaptive Icon & Signing Keystore -->
@@ -780,7 +865,10 @@
               <span class="w-12 h-3 bg-black rounded-full"></span>
               <span>5G 100%</span>
             </div>
-            <iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-same-origin" class="flex-1 w-full bg-white"></iframe>
+            <div class="relative flex-1 w-full overflow-hidden bg-white">
+              <iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-same-origin" class="w-full h-full bg-white"></iframe>
+              <div id="previewSplashOverlay" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center" style="background:#0b1120;color:#ffffff;opacity:1;"></div>
+            </div>
             <div class="h-4 bg-black flex items-center justify-center shrink-0">
               <span class="w-24 h-1 bg-slate-600 rounded-full"></span>
             </div>
@@ -931,10 +1019,21 @@ btn?.addEventListener('click', () => {
     box.scrollTop = box.scrollHeight;
   }
 
-  // Sync status bar color inputs
+  // Sync status bar & loading screen color inputs
   $('statusBarColor').addEventListener('input', () => { $('statusBarHex').value = $('statusBarColor').value; });
   $('statusBarHex').addEventListener('input', () => {
     if (/^#[0-9a-fA-F]{6}$/.test($('statusBarHex').value.trim())) $('statusBarColor').value = $('statusBarHex').value.trim();
+  });
+  $('splashBgColor').addEventListener('input', () => { $('splashBgHex').value = $('splashBgColor').value; });
+  $('splashBgHex').addEventListener('input', () => {
+    if (/^#[0-9a-fA-F]{6}$/.test($('splashBgHex').value.trim())) $('splashBgColor').value = $('splashBgHex').value.trim();
+  });
+  $('splashAccentColor').addEventListener('input', () => { $('splashAccentHex').value = $('splashAccentColor').value; });
+  $('splashAccentHex').addEventListener('input', () => {
+    if (/^#[0-9a-fA-F]{6}$/.test($('splashAccentHex').value.trim())) $('splashAccentColor').value = $('splashAccentHex').value.trim();
+  });
+  $('optLoadingScreen').addEventListener('change', () => {
+    $('loadingScreenConfig').classList.toggle('hidden', !$('optLoadingScreen').checked);
   });
 
   // ============================================================================
@@ -1101,8 +1200,104 @@ btn?.addEventListener('click', () => {
       camera: $('optCamera').checked,
       location: $('optLocation').checked,
       notify: $('optNotify').checked,
-      storage: $('optStorage').checked
+      storage: $('optStorage').checked,
+      loadingScreen: $('optLoadingScreen').checked,
+      splashStyle: $('splashStyle').value || 'spinner',
+      splashDuration: Math.max(400, parseInt($('splashDuration').value, 10) || 1500),
+      splashBgColor: /^#[0-9a-fA-F]{6}$/.test($('splashBgColor').value) ? $('splashBgColor').value : '#0b1120',
+      splashAccentColor: /^#[0-9a-fA-F]{6}$/.test($('splashAccentColor').value) ? $('splashAccentColor').value : '#10b981',
+      splashSubtitle: $('splashSubtitle').value.trim()
     };
+  }
+
+  function isLightHexColor(hex) {
+    const clean = (hex || '#0b1120').replace('#', '');
+    if (clean.length !== 6) return false;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 165;
+  }
+
+  function escapeHtmlText(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function escapeJavaStr(str) {
+    return String(str || '')
+      .replace(/\\/g, '\\\\')
+      .replace(/"/g, '\\"')
+      .replace(/\r/g, '')
+      .replace(/\n/g, ' ');
+  }
+
+  function injectLoadingScreenIntoEntries(webEntries, cfg, iconBytes) {
+    if (!cfg.loadingScreen) return webEntries;
+    const dec = new TextDecoder();
+    const iconUri = `data:image/png;base64,${toBase64(iconBytes)}`;
+    const bg = cfg.splashBgColor;
+    const accent = cfg.splashAccentColor;
+    const isLight = isLightHexColor(bg);
+    const textColor = isLight ? '#0f172a' : '#f8fafc';
+    const subColor = isLight ? '#475569' : '#94a3b8';
+    const trackColor = isLight ? 'rgba(15,23,42,0.14)' : 'rgba(148,163,184,0.24)';
+    const showIcon = cfg.splashStyle !== 'minimal';
+    const isBar = cfg.splashStyle === 'bar';
+    const safeTitle = escapeHtmlText(cfg.appName);
+    const safeSub = escapeHtmlText(cfg.splashSubtitle);
+
+    const splashMarkup = `
+<style id="h2a-splash-style">
+@keyframes h2aSpin{to{transform:rotate(360deg)}}
+@keyframes h2aIndet{0%{transform:translateX(-100%)}100%{transform:translateX(220%)}}
+#h2a-splash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:${bg};color:${textColor};font-family:system-ui,-apple-system,sans-serif;transition:opacity .28s ease}
+#h2a-splash.h2a-hide{opacity:0;pointer-events:none}
+#h2a-splash .h2a-ico{width:84px;height:84px;border-radius:20px;box-shadow:0 12px 30px rgba(0,0,0,.32)}
+#h2a-splash .h2a-ttl{font-size:20px;font-weight:700;letter-spacing:-.01em}
+#h2a-splash .h2a-sub{font-size:13px;color:${subColor}}
+#h2a-splash .h2a-spin{width:34px;height:34px;border-radius:9999px;border:3px solid ${trackColor};border-top-color:${accent};animation:h2aSpin .8s linear infinite}
+#h2a-splash .h2a-track{width:170px;height:5px;border-radius:9999px;background:${trackColor};overflow:hidden}
+#h2a-splash .h2a-fill{width:45%;height:100%;border-radius:9999px;background:${accent};animation:h2aIndet 1.15s ease-in-out infinite}
+</style>
+<div id="h2a-splash" role="status" aria-live="polite">
+${showIcon ? `  <img class="h2a-ico" src="${iconUri}" alt="${safeTitle}" />` : ''}
+${showIcon ? `  <div class="h2a-ttl">${safeTitle}</div>` : ''}
+${isBar ? '  <div class="h2a-track"><div class="h2a-fill"></div></div>' : '  <div class="h2a-spin"></div>'}
+${safeSub ? `  <div class="h2a-sub">${safeSub}</div>` : ''}
+</div>
+<script id="h2a-splash-script">
+(function(){
+  var t0=Date.now(),min=${cfg.splashDuration},done=false;
+  function hide(){
+    if(done)return;done=true;
+    var wait=Math.max(0,min-(Date.now()-t0));
+    setTimeout(function(){
+      var el=document.getElementById('h2a-splash');
+      if(!el)return;
+      el.classList.add('h2a-hide');
+      setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el);},320);
+    },wait);
+  }
+  if(document.readyState==='complete'){hide();}
+  else{window.addEventListener('load',hide,{once:true});setTimeout(hide,min+4000);}
+})();
+<\/script>`;
+
+    return webEntries.map(entry => {
+      if (entry.rel.toLowerCase() !== 'index.html') return entry;
+      let html = dec.decode(entry.data);
+      if (html.includes('id="h2a-splash"')) return entry;
+      if (/<body[^>]*>/i.test(html)) {
+        html = html.replace(/<body([^>]*)>/i, `<body$1>${splashMarkup}`);
+      } else {
+        html = splashMarkup + html;
+      }
+      return { ...entry, data: enc.encode(html) };
+    });
   }
 
   function getPermissionsList(cfg) {
@@ -2015,7 +2210,9 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -2023,6 +2220,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.util.Base64;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
 import android.view.Window;
 import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
@@ -2032,6 +2232,11 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.OutputStream;
@@ -2043,6 +2248,10 @@ public class MainActivity extends Activity {
     private static final int SAVE_FILE_REQUEST_CODE = 1002;
 
     private WebView webView;
+    private View splashOverlay;
+    private long splashStartTime;
+    private boolean splashDismissed;
+    private static final long SPLASH_MIN_DURATION_MS = ${cfg.splashDuration}L;
     private ValueCallback<Uri[]> filePathCallback;
     private byte[] pendingSaveBytes;
     private String pendingSaveName;
@@ -2077,6 +2286,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                dismissSplash();
                 String blobHookJs =
                     "(function() {" +
                     "  if (window.__blobHookInstalled) return;" +
@@ -2168,8 +2378,111 @@ public class MainActivity extends Activity {
             }
         });
 
-        setContentView(webView);
+        ${cfg.loadingScreen ? `FrameLayout root = new FrameLayout(this);
+        root.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+
+        LinearLayout splash = new LinearLayout(this);
+        splash.setOrientation(LinearLayout.VERTICAL);
+        splash.setGravity(Gravity.CENTER);
+        int bgColor = Color.parseColor("${cfg.splashBgColor}");
+        int accentColor = Color.parseColor("${cfg.splashAccentColor}");
+        boolean lightBg = ${isLightHexColor(cfg.splashBgColor)};
+        splash.setBackgroundColor(bgColor);
+        int padPx = dpToPx(28);
+        splash.setPadding(padPx, padPx, padPx, padPx);
+
+        if (!"${cfg.splashStyle}".equals("minimal")) {
+            ImageView iconView = new ImageView(this);
+            iconView.setImageResource(R.mipmap.ic_launcher);
+            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dpToPx(88), dpToPx(88));
+            iconLp.bottomMargin = dpToPx(14);
+            splash.addView(iconView, iconLp);
+
+            TextView titleView = new TextView(this);
+            titleView.setText("${escapeJavaStr(cfg.appName)}");
+            titleView.setTextColor(lightBg ? Color.parseColor("#0f172a") : Color.WHITE);
+            titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+            titleView.setTypeface(null, Typeface.BOLD);
+            titleView.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            titleLp.bottomMargin = dpToPx(16);
+            splash.addView(titleView, titleLp);
+        }
+
+        if ("${cfg.splashStyle}".equals("bar")) {
+            ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+            bar.setIndeterminate(true);
+            bar.setIndeterminateTintList(ColorStateList.valueOf(accentColor));
+            LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(dpToPx(180), dpToPx(8));
+            splash.addView(bar, barLp);
+        } else {
+            ProgressBar spinner = new ProgressBar(this);
+            spinner.setIndeterminateTintList(ColorStateList.valueOf(accentColor));
+            LinearLayout.LayoutParams spLp = new LinearLayout.LayoutParams(dpToPx(40), dpToPx(40));
+            splash.addView(spinner, spLp);
+        }
+
+        String splashSub = "${escapeJavaStr(cfg.splashSubtitle)}";
+        if (!splashSub.isEmpty()) {
+            TextView subView = new TextView(this);
+            subView.setText(splashSub);
+            subView.setTextColor(lightBg ? Color.parseColor("#475569") : Color.parseColor("#94a3b8"));
+            subView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            subView.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            subLp.topMargin = dpToPx(12);
+            splash.addView(subView, subLp);
+        }
+
+        splashOverlay = splash;
+        splashStartTime = System.currentTimeMillis();
+        root.addView(splashOverlay, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        splashOverlay.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                dismissSplash();
+            }
+        }, SPLASH_MIN_DURATION_MS + 4500L);` : 'setContentView(webView);'}
         webView.loadUrl("${web.startUrl}");
+    }
+
+    private int dpToPx(int dp) {
+        return Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, dp, getResources().getDisplayMetrics()));
+    }
+
+    private void dismissSplash() {
+        if (splashOverlay == null || splashDismissed) return;
+        splashDismissed = true;
+        long elapsed = System.currentTimeMillis() - splashStartTime;
+        long delay = Math.max(0L, SPLASH_MIN_DURATION_MS - elapsed);
+        splashOverlay.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (splashOverlay == null) return;
+                splashOverlay.animate()
+                        .alpha(0f)
+                        .setDuration(280)
+                        .withEndAction(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (splashOverlay != null) {
+                                    splashOverlay.setVisibility(View.GONE);
+                                }
+                            }
+                        })
+                        .start();
+            }
+        }, delay);
     }
 
     private void saveDataUrl(String dataUrl, String fallbackName, String fallbackMime) {
@@ -2312,7 +2625,7 @@ public class MainActivity extends Activity {
     const appBuildGradle = `plugins {\n    id 'com.android.application'\n}\n\nandroid {\n    namespace '${cfg.packageName}'\n    compileSdk ${cfg.targetSdk}\n\n    defaultConfig {\n        applicationId "${cfg.packageName}"\n        minSdk 24\n        targetSdk ${cfg.targetSdk}\n        versionCode ${cfg.versionCode}\n        versionName "${cfg.versionName}"\n    }\n\n    signingConfigs {\n        release {\n            def ksPath = System.getenv("KEYSTORE_PATH") ?: "release-key.jks"\n            if (file(ksPath).exists()) {\n                storeFile file(ksPath)\n                storePassword System.getenv("KEYSTORE_PASSWORD")\n                keyAlias System.getenv("KEY_ALIAS")\n                keyPassword System.getenv("KEY_PASSWORD")\n            }\n        }\n    }\n\n    buildTypes {\n        release {\n            minifyEnabled false\n            if (System.getenv("KEYSTORE_PASSWORD")) {\n                signingConfig signingConfigs.release\n            }\n        }\n    }\n\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n}\n`;
     const gradleProps = `org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\n`;
     const stringsXml = `<resources>\n    <string name="app_name">${cfg.appName.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</string>\n</resources>\n`;
-    const readme = `# ${cfg.appName}\n\nExported from **HTML to APK & AAB Studio v3.0**.\n\nIncludes native Android WebView support for:\n- File imports (\`WebChromeClient.onShowFileChooser\` with \`*/*\` filter so \`.json\` files are selectable)\n- File exports (\`window.Android.saveFile(filename, content)\` / \`window.AndroidBridge.saveFile(...)\` via Storage Access Framework \`ACTION_CREATE_DOCUMENT\`)\n- \`DownloadListener\` for \`data:\` and \`http(s):\` downloads\n- Offline-aware WebView cache (\`LOAD_CACHE_ELSE_NETWORK\` when offline, \`LOAD_DEFAULT\` when online) + DOM/database storage\n\n## How to Build\n1. Open this folder in **Android Studio** (Gradle sync will configure the wrapper automatically), OR\n2. Push to **GitHub** and run the included \`.github/workflows/build-apk.yml\` workflow (uses Gradle 8.7 via \`gradle/actions/setup-gradle@v4\` — no \`gradlew\` wrapper needed).\n`;
+    const readme = `# ${cfg.appName}\n\nExported from **HTML to APK & AAB Studio v3.0**.\n\nIncludes native Android WebView support for:\n- File imports (\`WebChromeClient.onShowFileChooser\` with \`*/*\` filter so \`.json\` files are selectable)\n- File exports (\`window.Android.saveFile(filename, content)\` / \`window.AndroidBridge.saveFile(...)\` via Storage Access Framework \`ACTION_CREATE_DOCUMENT\`)\n- \`DownloadListener\` for \`data:\` and \`http(s):\` downloads\n- Offline-aware WebView cache (\`LOAD_CACHE_ELSE_NETWORK\` when offline, \`LOAD_DEFAULT\` when online) + DOM/database storage${cfg.loadingScreen ? `\n- Native launch loading screen (style: \`${cfg.splashStyle}\`, min duration: ${cfg.splashDuration} ms)` : ''}\n\n## How to Build\n1. Open this folder in **Android Studio** (Gradle sync will configure the wrapper automatically), OR\n2. Push to **GitHub** and run the included \`.github/workflows/build-apk.yml\` workflow (uses Gradle 8.7 via \`gradle/actions/setup-gradle@v4\` — no \`gradlew\` wrapper needed).\n`;
 
     const densities = [['mipmap-mdpi', 48], ['mipmap-hdpi', 72], ['mipmap-xhdpi', 96], ['mipmap-xxhdpi', 144], ['mipmap-xxxhdpi', 192]];
     const iconEntries = [];
@@ -2405,9 +2718,44 @@ public class MainActivity extends Activity {
     if (e.data && e.data.__h2a_console) logPreviewConsole(e.data.args.join(' '), e.data.level);
   });
 
-  function renderPreview() {
+  let previewSplashTimer = null;
+  function showPreviewSplash(cfg) {
+    const ov = $('previewSplashOverlay');
+    if (!ov) return;
+    if (previewSplashTimer) { clearTimeout(previewSplashTimer); previewSplashTimer = null; }
+    if (!cfg.loadingScreen) {
+      ov.classList.add('hidden');
+      ov.innerHTML = '';
+      return;
+    }
+    const isLight = isLightHexColor(cfg.splashBgColor);
+    const titleColor = isLight ? '#0f172a' : '#f8fafc';
+    const subColor = isLight ? '#475569' : '#94a3b8';
+    const trackColor = isLight ? 'rgba(15,23,42,0.14)' : 'rgba(148,163,184,0.24)';
+    const showIcon = cfg.splashStyle !== 'minimal';
+    const iconUrl = $('iconCanvas').toDataURL('image/png');
+    const indicator = cfg.splashStyle === 'bar'
+      ? `<div class="h2a-bar-track" style="background:${trackColor}"><div class="h2a-bar-fill" style="background:${cfg.splashAccentColor}"></div></div>`
+      : `<div class="h2a-spinner" style="border-color:${trackColor};border-top-color:${cfg.splashAccentColor}"></div>`;
+    ov.style.background = cfg.splashBgColor;
+    ov.style.color = titleColor;
+    ov.style.opacity = '1';
+    ov.innerHTML =
+      (showIcon ? `<img src="${iconUrl}" alt="" style="width:72px;height:72px;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.35)" /><div style="font-size:17px;font-weight:700">${escapeHtmlText(cfg.appName)}</div>` : '') +
+      indicator +
+      (cfg.splashSubtitle ? `<div style="font-size:12px;color:${subColor}">${escapeHtmlText(cfg.splashSubtitle)}</div>` : '');
+    ov.classList.remove('hidden');
+    previewSplashTimer = setTimeout(() => {
+      ov.style.opacity = '0';
+      previewSplashTimer = setTimeout(() => { ov.classList.add('hidden'); }, 300);
+    }, cfg.splashDuration);
+  }
+
+  function renderPreview(forceSplash = false) {
     $('deviceStatusBar').style.backgroundColor = $('statusBarColor').value || '#0b1120';
     $('previewConsole').innerHTML = '<div class="text-slate-500">Preview reloaded...</div>';
+    const cfg = getConfig();
+    showPreviewSplash(forceSplash ? { ...cfg, loadingScreen: true } : cfg);
     const frame = $('previewFrame');
     if (state.mode === 'url') {
       frame.removeAttribute('srcdoc');
@@ -2438,8 +2786,13 @@ public class MainActivity extends Activity {
   }
 
   $('btnOpenPreview').addEventListener('click', () => { $('previewModal').classList.remove('hidden'); renderPreview(); });
-  $('btnClosePreview').addEventListener('click', () => $('previewModal').classList.add('hidden'));
-  $('btnRefreshPreview').addEventListener('click', renderPreview);
+  $('btnPreviewSplash').addEventListener('click', () => { $('previewModal').classList.remove('hidden'); renderPreview(true); });
+  $('btnClosePreview').addEventListener('click', () => {
+    if (previewSplashTimer) { clearTimeout(previewSplashTimer); previewSplashTimer = null; }
+    $('previewSplashOverlay').classList.add('hidden');
+    $('previewModal').classList.add('hidden');
+  });
+  $('btnRefreshPreview').addEventListener('click', () => renderPreview());
   $('btnClearConsole').addEventListener('click', () => { $('previewConsole').innerHTML = ''; });
   $('btnTogglePreviewOrient').addEventListener('click', () => {
     state.previewLandscape = !state.previewLandscape;
@@ -2710,6 +3063,15 @@ public class MainActivity extends Activity {
       logLine(state.mode === 'url' ? `Live URL target: ${startUrl}` : `Bundling ${webEntries.length} web asset(s)...`);
 
       const icon192 = await getIconPngBytes(192);
+      let buildWebEntries = webEntries;
+      if (cfg.loadingScreen) {
+        if (state.mode === 'url') {
+          logLine('Loading screen note: Live URL apps require Gradle Project Export (.zip) for the native Android splash overlay.', 'warn');
+        } else {
+          buildWebEntries = injectLoadingScreenIntoEntries(webEntries, cfg, icon192);
+          logLine(`Injected loading screen (${cfg.splashStyle}, ${cfg.splashDuration} ms) into index.html`, 'ok');
+        }
+      }
       const dexBytes = await buildDex(cfg.packageName, { noTitle: cfg.noTitle, startUrl });
       logLine(`Compiled Dalvik classes.dex (${dexBytes.length} bytes)`, 'ok');
       logLine('Note: Direct .dex build omits native file chooser/download callbacks. Use Gradle Export for native JSON import/export.', 'warn');
@@ -2725,7 +3087,7 @@ public class MainActivity extends Activity {
           { name: 'base/dex/classes.dex', data: dexBytes, forceStore: false },
           { name: 'base/resources.pb', data: buildResourcesPb(cfg.packageName, cfg.appName), forceStore: false },
           { name: 'base/res/mipmap-xxhdpi-v4/ic_launcher.png', data: icon192, forceStore: true },
-          ...webEntries.map(w => ({ name: `base/assets/www/${w.rel}`, data: w.data, forceStore: w.forceStore }))
+          ...buildWebEntries.map(w => ({ name: `base/assets/www/${w.rel}`, data: w.data, forceStore: w.forceStore }))
         ];
         logLine('Building Protobuf App Bundle (.aab) + PKCS#7 signature...');
         const resAab = await buildSignedAab(aabEntries);
@@ -2740,7 +3102,7 @@ public class MainActivity extends Activity {
           { name: 'classes.dex', data: dexBytes, forceStore: false },
           { name: 'resources.arsc', data: buildArsc(cfg.packageName, cfg.appName), forceStore: true },
           { name: 'res/mipmap-xxhdpi-v4/ic_launcher.png', data: icon192, forceStore: true },
-          ...webEntries.map(w => ({ name: `assets/www/${w.rel}`, data: w.data, forceStore: w.forceStore }))
+          ...buildWebEntries.map(w => ({ name: `assets/www/${w.rel}`, data: w.data, forceStore: w.forceStore }))
         ];
         logLine('ZipAligning & signing .APK with APK Signature Scheme v2...');
         const resApk = await buildSignedApk(apkEntries);
